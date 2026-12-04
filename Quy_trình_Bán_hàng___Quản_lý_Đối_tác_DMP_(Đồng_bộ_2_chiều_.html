@@ -1,0 +1,3459 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Cổng Điều Hành Quy Trình Bán Hàng &amp; Quản Trị Đối Tác DMP (dimarket.vn)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic status tokens */
+      --positive: #198038;
+      --positive-bg: #defbe6;
+      --positive-ink: #0e6027;
+      --warning: #b28600;
+      --warning-bg: #fcf4d6;
+      --warning-ink: #6e5000;
+      --error-bg: #fff1f1;
+      --error-ink: #a2191f;
+      --focus: #0f62fe;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-5: #b28600;
+      --data-context: #8d8d8d;
+
+      /* Typography — Arial throughout per user requirement */
+      --font-headline: Arial, Helvetica, sans-serif;
+      --font-body: Arial, Helvetica, sans-serif;
+      --font-label: Arial, Helvetica, sans-serif;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --backdrop: rgb(22 22 22 / 0.55);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --strip-primary: 3px solid var(--primary);
+      --strip-positive: 3px solid var(--positive);
+      --strip-warning: 3px solid var(--warning);
+      --strip-error: 3px solid var(--error);
+
+      /* Type scale (Dashboard) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.1vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.45vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --small-size: 0.875rem;
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea, code, pre {
+      font-family: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1360px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    .display-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 400;
+      line-height: 1.18;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .display-title strong { font-weight: 700; }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 400;
+      line-height: 1.22;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-title strong { font-weight: 700; }
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .label-text {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .helper-text {
+      font-size: var(--small-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .num-tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Masthead & Navigation Strip */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+    }
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+    }
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: var(--small-size);
+      font-weight: 700;
+      border-bottom: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .jump-link:hover {
+      background: var(--surface-container-high);
+      border-bottom-color: var(--primary);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-size: clamp(1.5rem, 1.2rem + 0.9vw, 2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Gray Layers */
+    .layer {
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .layer-nested {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+    .bordered-panel {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+
+    /* Buttons (Carbon sharp corners, min 44px touch target) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid transparent;
+      border-radius: 0;
+      font-size: var(--small-size);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-sm {
+      min-height: 32px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--error-ink);
+    }
+    .btn-danger-outline {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--error-bg);
+    }
+
+    /* Inputs & Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--small-size);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .layer .input-ctrl, .layer .select-ctrl, .layer .textarea-ctrl {
+      background: var(--background);
+    }
+    .select-ctrl {
+      padding-right: var(--space-xl);
+    }
+    .textarea-ctrl {
+      min-height: 96px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .input-ctrl:focus, .select-ctrl:focus, .textarea-ctrl:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    /* Tags & Status Badges (only element with --rounded-full) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .tag-blue {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag-green {
+      background: var(--positive-bg);
+      color: var(--positive-ink);
+    }
+    .tag-yellow {
+      background: var(--warning-bg);
+      color: var(--warning-ink);
+    }
+    .tag-red {
+      background: var(--error-bg);
+      color: var(--error-ink);
+    }
+    .tag-gray {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-green { background: var(--positive); }
+    .dot-yellow { background: var(--warning); }
+    .dot-red { background: var(--error); }
+    .dot-blue { background: var(--primary); }
+
+    /* Notification Strips */
+    .notify-strip {
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-left: var(--strip-primary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: var(--small-size);
+    }
+    .notify-strip.is-positive { border-left: var(--strip-positive); }
+    .notify-strip.is-warning { border-left: var(--strip-warning); }
+    .notify-strip.is-error { border-left: var(--strip-error); }
+
+    /* Google Sheets Sync Panel */
+    .sync-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .sync-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .auto-refresh-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--rule);
+      margin-top: var(--space-md);
+    }
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      cursor: pointer;
+      font-size: var(--small-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .toggle-btn[aria-pressed="true"] {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--positive-ink);
+    }
+    .code-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      max-height: 300px;
+      overflow: auto;
+      font-size: var(--label-size);
+      line-height: 1.45;
+      white-space: pre;
+      margin: var(--space-sm) 0 0 0;
+    }
+
+    /* Filter Pills */
+    .filter-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 220px) minmax(0, 260px);
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: var(--small-size);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .status-pill:hover {
+      background: var(--surface-container-high);
+    }
+    .status-pill.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      border-bottom: var(--indicator);
+      color: var(--on-primary-container);
+    }
+
+    /* Partner Table + Detail Split (8 + 4) */
+    .partner-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .table-scroll-wrap {
+      max-height: 520px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: var(--rule);
+      background: var(--background);
+    }
+    .compact-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: var(--small-size);
+    }
+    .compact-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: 2px solid var(--outline);
+      white-space: nowrap;
+    }
+    .compact-table tbody tr {
+      border-bottom: var(--rule);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .compact-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    .compact-table tbody tr:hover {
+      background: var(--surface-container-high);
+    }
+    .compact-table tbody tr.is-selected {
+      background: var(--primary-container);
+    }
+    .compact-table td {
+      padding: 6px 8px;
+      height: 40px;
+      vertical-align: middle;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .compact-table td.num-col, .compact-table th.num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .row-actions {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .icon-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      cursor: pointer;
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+    .icon-action-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .icon-action-btn.is-del:hover {
+      border-color: var(--error);
+      color: var(--error);
+      background: var(--error-bg);
+    }
+
+    /* Detail Inspector */
+    .detail-inspector {
+      background: var(--surface-container);
+      border-top: var(--strip-primary);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .detail-block {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .detail-block p {
+      margin: var(--space-xs) 0 0 0;
+      font-size: var(--small-size);
+      word-break: break-word;
+    }
+
+    /* 5-Step Sales Process & RACI */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .step-card {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 3px solid transparent;
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .step-card:hover {
+      background: var(--surface-container-high);
+    }
+    .step-card.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      border-bottom: 3px solid var(--primary);
+    }
+    .step-num {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+    .step-name {
+      font-size: var(--small-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    /* RACI Table */
+    .raci-table-wrap {
+      max-height: 440px;
+      overflow: auto;
+      border: var(--rule);
+      background: var(--background);
+    }
+    .raci-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--small-size);
+    }
+    .raci-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-container-high);
+      padding: var(--space-sm);
+      text-align: left;
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--outline);
+    }
+    .raci-table th.center, .raci-table td.center {
+      text-align: center;
+      width: 72px;
+    }
+    .raci-table td {
+      padding: 6px 8px;
+      border-bottom: var(--rule);
+    }
+    .raci-table tr.cat-row td {
+      background: var(--surface-container);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .raci-badge {
+      display: inline-block;
+      min-width: 34px;
+      padding: 2px 6px;
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-align: center;
+    }
+    .raci-ar { background: var(--primary); color: var(--on-primary); }
+    .raci-r { background: var(--primary-container); color: var(--on-primary-container); }
+    .raci-c { background: var(--warning-bg); color: var(--warning-ink); }
+    .raci-i { background: var(--surface-container-high); color: var(--on-surface-variant); }
+
+    /* 5-Group Org Cards */
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .group-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--outline);
+    }
+    .group-card.is-focus {
+      border-left: var(--strip-primary);
+      background: var(--primary-container);
+    }
+
+    /* Invitation Letter & Playbook Split */
+    .two-col-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .playbook-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .playbook-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-top: var(--strip-primary);
+    }
+    .playbook-card.is-warn { border-top: var(--strip-warning); }
+    .playbook-card.is-pos { border-top: var(--strip-positive); }
+
+    /* Roadmap & Chart */
+    .roadmap-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .chart-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      min-height: 360px;
+      position: relative;
+    }
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .timeline-item {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+    }
+    .timeline-item.is-done {
+      border-left-color: var(--positive);
+    }
+
+    /* Modal / Drawer for Add & Edit Partner */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+    .modal-panel {
+      background: var(--background);
+      border: var(--rule);
+      box-shadow: var(--shadow-2);
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-head {
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+    }
+    .modal-body {
+      padding: var(--space-md);
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .modal-body .full-span {
+      grid-column: 1 / -1;
+    }
+    .modal-foot {
+      padding: var(--space-md);
+      border-top: var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-sm);
+      background: var(--surface-container);
+    }
+
+    /* Footer */
+    .portal-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-xl);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .partner-workspace,
+      .sync-grid,
+      .two-col-asymmetric,
+      .roadmap-layout {
+        grid-template-columns: 1fr;
+      }
+      .steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-lg);
+      }
+      .steps-grid,
+      .modal-body,
+      .detail-meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <div>
+          <span class="label-text">VNPT-Media · Trung tâm Dịch vụ Số Cá nhân (VNPT VAS) · Phòng PTKD</span>
+          <h1 class="display-title">Cổng điều hành <strong>Quy trình Bán hàng &amp; Quản trị Đối tác DMP</strong></h1>
+          <p class="helper-text">
+            Nền tảng điều phối tác nghiệp giữa <strong>Nhóm Phát triển Mô hình Kinh doanh số mới (N4)</strong> và <strong>Nhóm Chính sách &amp; Nghiệp vụ Kinh doanh (N5)</strong> theo mô hình 5 nhóm PTKD (hiệu lực từ 15/11/2026) cho sàn thương mại nội dung số <strong>dimarket.vn</strong> (đầu số 1376).
+          </p>
+        </div>
+        <div class="masthead-meta">
+          <span class="tag tag-blue">dimarket.vn · Đầu số 1376</span>
+          <span class="tag tag-green">Nhóm 4 + Nhóm 5 PTKD</span>
+          <span class="tag tag-gray" id="sync-badge-header">Lưu cục bộ</span>
+        </div>
+      </div>
+
+      <nav class="jump-nav" aria-label="Điều hướng nhanh các phân hệ">
+        <a class="jump-link" href="#sec-partners"><i data-lucide="database" width="16" height="16" aria-hidden="true"></i> Danh mục 32 Đối tác &amp; Google Sheets</a>
+        <a class="jump-link" href="#sec-process"><i data-lucide="git-branch" width="16" height="16" aria-hidden="true"></i> Quy trình 5 bước &amp; RACI</a>
+        <a class="jump-link" href="#sec-invitation"><i data-lucide="mail" width="16" height="16" aria-hidden="true"></i> Mẫu Thư mời hợp tác</a>
+        <a class="jump-link" href="#sec-playbook"><i data-lucide="book-open" width="16" height="16" aria-hidden="true"></i> Playbook Tiếp cận &amp; Xử lý</a>
+        <a class="jump-link" href="#sec-roadmap"><i data-lucide="trending-up" width="16" height="16" aria-hidden="true"></i> Roadmap DMP 2026–2029</a>
+      </nav>
+    </header>
+
+    <!-- KPI HERO STRIP -->
+    <section aria-label="Chỉ số điều hành trọng tâm">
+      <div class="kpi-grid">
+        <div class="kpi-tile is-primary">
+          <span class="label-text">Tổng đối tác quản trị</span>
+          <div class="kpi-value" id="kpi-total">32</div>
+          <p class="helper-text" id="kpi-breakdown-text">Tổng hợp từ Book1.csv &amp; Danh mục mở rộng v2</p>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-text">Xanh · Tiềm năng / Đang chạy</span>
+          <div class="kpi-value" id="kpi-green" style="color: var(--positive);">22</div>
+          <p class="helper-text">Ưu tiên tích hợp API, e-code, thuê bao 1376 &amp; eSIM</p>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-text">Vàng · Đã liên hệ / Cần thẩm định</span>
+          <div class="kpi-value" id="kpi-yellow" style="color: var(--warning);">5</div>
+          <p class="helper-text">Cần xử lý hạn mức TKC (Hybrid), phạm vi hoặc gói SME</p>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-text">Đỏ · Chuyển tuyến B2B (Nhóm 3)</span>
+          <div class="kpi-value" id="kpi-red" style="color: var(--error);">5</div>
+          <p class="helper-text">Không phù hợp B2C DMP; bàn giao Nhóm Kinh doanh Đối tác</p>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-text">Mục tiêu Doanh thu DMP 2027</span>
+          <div class="kpi-value">30,67 tỷ</div>
+          <p class="helper-text">252.450 KH · Tăng lên 42,33 tỷ vào năm 2029 (TTr 641)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION (5), (6), (7): DANH MỤC 32 ĐỐI TÁC & ĐỒNG BỘ GOOGLE SHEETS -->
+    <section id="sec-partners">
+      <div class="section-head">
+        <div>
+          <span class="label-text">Phân hệ tác nghiệp trọng tâm · Mục (5), (6), (7)</span>
+          <h2 class="section-title">Danh mục <strong>32 Đối tác DMP</strong> &amp; Đồng bộ 2 chiều Google Sheets</h2>
+        </div>
+        <div class="sync-actions">
+          <button type="button" class="btn btn-primary" onclick="openPartnerModal(null)">
+            <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i> Thêm đối tác mới
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="exportPartnersCsv()">
+            <i data-lucide="download" width="16" height="16" aria-hidden="true"></i> Xuất CSV
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-reset-data" onclick="handleResetDefaults(this)">
+            <i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i> Khôi phục gốc (32)
+          </button>
+        </div>
+      </div>
+
+      <!-- (7) Google Sheets Sync Panel -->
+      <div class="layer" style="margin-bottom: var(--space-md);">
+        <div class="sync-grid">
+          <div class="field-group">
+            <label class="field-label" for="gas-url-input">URL Web App Google Apps Script (Sheet đích: DoiTac_DMP)</label>
+            <input
+              type="url"
+              id="gas-url-input"
+              class="input-ctrl"
+              placeholder="Dán URL triển khai Apps Script (dạng script.google.com/macros/s/.../exec)"
+              onchange="saveGasUrl(this.value)"
+            >
+          </div>
+          <div class="sync-actions">
+            <button type="button" class="btn btn-secondary" id="btn-sync-get" onclick="syncFromGoogleSheets(false)">
+              <i data-lucide="cloud-download" width="16" height="16" aria-hidden="true"></i> Tải mới từ Google Sheets (GET)
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-sync-post" onclick="handlePushAllConfirm(this)">
+              <i data-lucide="cloud-upload" width="16" height="16" aria-hidden="true"></i> Đẩy toàn bộ lên Google Sheets (POST)
+            </button>
+          </div>
+        </div>
+
+        <div class="auto-refresh-bar">
+          <button type="button" class="toggle-btn" id="btn-auto-refresh" aria-pressed="false" onclick="toggleAutoRefresh()">
+            <i data-lucide="refresh-cw" width="16" height="16" aria-hidden="true"></i>
+            <span id="auto-refresh-label">Tự động làm mới (Auto-refresh): TẮT</span>
+          </button>
+
+          <div class="field-group" style="min-width: 170px;">
+            <label class="field-label" for="auto-refresh-interval">Chu kỳ làm mới (GET)</label>
+            <select id="auto-refresh-interval" class="select-ctrl" style="min-height: 38px;" onchange="changeAutoRefreshInterval(this.value)">
+              <option value="30">Mỗi 30 giây</option>
+              <option value="60">Mỗi 60 giây</option>
+            </select>
+          </div>
+
+          <div class="helper-text num-tabular" id="auto-refresh-countdown" style="font-weight: 700;">
+            Chế độ thủ công · Tự động POST khi Thêm/Sửa/Xóa nếu đã gắn URL
+          </div>
+
+          <button type="button" class="btn btn-ghost btn-sm" style="margin-left: auto;" onclick="toggleGasGuide()">
+            <i data-lucide="code-2" width="15" height="15" aria-hidden="true"></i> <span id="gas-guide-toggle-text">Xem hướng dẫn &amp; mã Code.gs mẫu</span>
+          </button>
+        </div>
+
+        <div id="sync-status-strip" class="notify-strip" style="margin-top: var(--space-sm);">
+          <span id="sync-status-text">Sẵn sàng làm việc. Các thao tác Thêm/Sửa/Xóa được lưu tự động vào phiên làm việc và gửi POST lên Google Sheets khi có URL Web App.</span>
+          <span class="label-text" id="sync-timestamp" style="margin: 0;">Chưa đồng bộ Sheet</span>
+        </div>
+
+        <!-- Collapsible Code.gs Guide -->
+        <div id="gas-guide-panel" class="layer-nested" style="display: none; margin-top: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div>
+              <h3 class="subhead" style="margin-bottom: 2px;">Hướng dẫn cấu hình Google Sheets 2 chiều (Sheet: <code>DoiTac_DMP</code>)</h3>
+              <p class="helper-text">
+                1) Tạo Google Sheet mới, đổi tên tab thành <strong>DoiTac_DMP</strong>. 2) Vào <strong>Tiện ích mở rộng &rarr; Apps Script</strong>, dán mã bên dưới và lưu. 3) Chọn <strong>Triển khai &rarr; Tùy chọn triển khai mới &rarr; Ứng dụng web</strong> (Thực thi dưới tên: Tôi; Ai có quyền truy cập: Bất kỳ ai). 4) Dán URL <code>/exec</code> vào ô phía trên rồi bấm <strong>Đẩy toàn bộ lên Google Sheets (POST)</strong> để khởi tạo 32 dòng đầu tiên.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="copyGasCode(this)">
+              <i data-lucide="copy" width="14" height="14" aria-hidden="true"></i> Sao chép mã Code.gs
+            </button>
+          </div>
+          <pre class="code-box" id="gas-code-sample"></pre>
+        </div>
+      </div>
+
+      <!-- (5) Filter Toolbar -->
+      <div class="filter-toolbar">
+        <div>
+          <span class="field-label" style="display: block; margin-bottom: var(--space-xs);">Lọc nhanh theo trạng thái đối tác</span>
+          <div class="status-pills" role="group" aria-label="Bộ lọc trạng thái đối tác">
+            <button type="button" class="status-pill is-active" id="filter-pill-ALL" onclick="setStatusFilter('ALL')">
+              Tất cả (<span id="cnt-all">32</span>)
+            </button>
+            <button type="button" class="status-pill" id="filter-pill-Xanh" onclick="setStatusFilter('Xanh')">
+              <span class="dot dot-green"></span> Xanh · Tiềm năng (<span id="cnt-xanh">22</span>)
+            </button>
+            <button type="button" class="status-pill" id="filter-pill-Vàng" onclick="setStatusFilter('Vàng')">
+              <span class="dot dot-yellow"></span> Vàng · Đã liên hệ (<span id="cnt-vang">5</span>)
+            </button>
+            <button type="button" class="status-pill" id="filter-pill-Đỏ" onclick="setStatusFilter('Đỏ')">
+              <span class="dot dot-red"></span> Đỏ · Không tiềm năng DMP (<span id="cnt-do">5</span>)
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="category-filter">Lọc theo Lĩnh vực</label>
+          <select id="category-filter" class="select-ctrl" onchange="applyFilters()">
+            <option value="ALL">Tất cả lĩnh vực</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="partner-search">Tìm nhanh SPDV / Mã gói / Liên hệ</label>
+          <input type="search" id="partner-search" class="input-ctrl" placeholder="VD: Lotte, VUIHOC, 1376, eSIM..." oninput="applyFilters()">
+        </div>
+      </div>
+
+      <!-- (5) & (6) Compact Scrollable Table + Detail Inspector -->
+      <div class="partner-workspace">
+        <div>
+          <div class="table-scroll-wrap" role="region" aria-label="Bảng danh mục đối tác thu gọn">
+            <table class="compact-table">
+              <thead>
+                <tr>
+                  <th style="width: 48px;" class="num-col">STT</th>
+                  <th style="width: 175px;">Tên SPDV / Đối tác</th>
+                  <th style="width: 120px;">Lĩnh vực</th>
+                  <th style="width: 68px;" class="num-col">Điểm</th>
+                  <th style="width: 118px;">Trạng thái</th>
+                  <th style="width: 155px;">Nhóm SP (TTr 641)</th>
+                  <th style="width: 185px;">Hiện trạng trao đổi</th>
+                  <th style="width: 115px;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="partner-table-body"></tbody>
+            </table>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-xs);">
+            <span class="helper-text" id="table-showing-count">Đang hiển thị 32 / 32 đối tác</span>
+            <span class="helper-text">Nhấn vào bất kỳ dòng nào để xem mô tả đầy đủ và cập nhật tiến trình ở khung bên phải.</span>
+          </div>
+        </div>
+
+        <!-- Detail Inspector Panel -->
+        <aside class="detail-inspector" id="detail-inspector" aria-label="Khung chi tiết đối tác">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-sm);">
+            <div>
+              <span class="label-text" id="det-source-tag">Chi tiết hồ sơ đối tác</span>
+              <h3 class="subhead" id="det-name" style="margin: 4px 0 0 0;">Chọn một đối tác từ bảng</h3>
+            </div>
+            <span class="tag tag-green" id="det-status-tag">Xanh · Tiềm năng</span>
+          </div>
+
+          <div class="detail-meta-grid">
+            <div class="detail-block">
+              <span class="label-text">Lĩnh vực &amp; Điểm DMP</span>
+              <p id="det-cat-score">—</p>
+            </div>
+            <div class="detail-block">
+              <span class="label-text">Nhóm SP (TTr 641)</span>
+              <p id="det-group">—</p>
+            </div>
+            <div class="detail-block">
+              <span class="label-text">Giá bán lẻ thị trường</span>
+              <p id="det-retail">—</p>
+            </div>
+            <div class="detail-block">
+              <span class="label-text">Giá bán buôn / Chiết khấu</span>
+              <p id="det-wholesale">—</p>
+            </div>
+          </div>
+
+          <div class="detail-block">
+            <span class="label-text">Mô hình tích hợp &amp; Thanh toán DMP</span>
+            <p id="det-integration">—</p>
+          </div>
+
+          <div class="detail-block">
+            <span class="label-text">Đánh giá chi tiết theo tiêu chí dimarket.vn</span>
+            <p id="det-eval-detail">—</p>
+          </div>
+
+          <div class="detail-block">
+            <span class="label-text">Mô tả SPDV &amp; Khách hàng mục tiêu</span>
+            <p id="det-desc">—</p>
+          </div>
+
+          <div class="detail-block">
+            <span class="label-text">Đánh giá chung &amp; Kênh bán hiện tại</span>
+            <p id="det-general">—</p>
+          </div>
+
+          <div class="detail-block">
+            <span class="label-text">Thông tin liên hệ, Địa chỉ &amp; Website</span>
+            <p id="det-contact">—</p>
+          </div>
+
+          <!-- Quick Progress Update Form inside Inspector -->
+          <div class="layer-nested">
+            <span class="label-text" style="margin-bottom: var(--space-xs);">Cập nhật nhanh tiến trình trao đổi</span>
+            <div class="field-group" style="margin-bottom: var(--space-sm);">
+              <label class="field-label" for="quick-status-select">Phân loại trạng thái</label>
+              <select id="quick-status-select" class="select-ctrl">
+                <option value="Xanh">Xanh · Tiềm năng</option>
+                <option value="Vàng">Vàng · Đã liên hệ / Cần thẩm định</option>
+                <option value="Đỏ">Đỏ · Không tiềm năng B2C DMP</option>
+              </select>
+            </div>
+            <div class="field-group" style="margin-bottom: var(--space-sm);">
+              <label class="field-label" for="quick-progress-input">Hiện trạng trao đổi &amp; Việc cần làm tiếp theo</label>
+              <textarea id="quick-progress-input" class="textarea-ctrl" placeholder="Ghi nhận lịch sử liên hệ, báo giá chiết khấu, đầu mối B2B..."></textarea>
+            </div>
+            <div class="field-group" style="margin-bottom: var(--space-sm);">
+              <label class="field-label" for="quick-pm-input">PM phụ trách (Nhóm 4 / Nhóm 5)</label>
+              <input type="text" id="quick-pm-input" class="input-ctrl" placeholder="VD: Nguyễn Thị Thu Hiền / Đinh Thế Anh">
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveQuickProgress()">
+                <i data-lucide="save" width="14" height="14" aria-hidden="true"></i> Lưu tiến trình &amp; Đồng bộ
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openSelectedForEdit()">
+                <i data-lucide="edit-3" width="14" height="14" aria-hidden="true"></i> Sửa toàn bộ
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="useSelectedInInvitation()">
+                <i data-lucide="mail" width="14" height="14" aria-hidden="true"></i> Tạo thư mời
+              </button>
+            </div>
+            <p class="helper-text" id="quick-save-msg" style="margin-top: var(--space-xs); color: var(--positive);"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION (1): QUY TRÌNH 5 BƯỚC & MA TRẬN RACI -->
+    <section id="sec-process">
+      <div class="section-head">
+        <div>
+          <span class="label-text">Mô hình tổ chức 5 nhóm PTKD (áp dụng từ 15/11/2026) · Mục (1)</span>
+          <h2 class="section-title">Quy trình bán hàng <strong>5 bước</strong> &amp; Ma trận phối hợp <strong>RACI</strong></h2>
+        </div>
+        <span class="tag tag-blue">Rút ngắn &ge;50% thời gian triển khai (VB 3776/VNPT-CLSP)</span>
+      </div>
+
+      <!-- 5-Group Summary Strip -->
+      <div class="groups-grid">
+        <div class="group-card">
+          <span class="label-text">N1 · Kinh doanh Online &amp; Truyền thông</span>
+          <p style="margin: 4px 0 2px 0; font-weight: 700;">TN: Nguyễn Thị Minh Phương (7 NS)</p>
+          <p class="helper-text">LĐ: TP Trần Thị Thanh Nga · Bán online B2C, Big Promotion, dữ liệu B2B (VDS, SSA).</p>
+        </div>
+        <div class="group-card">
+          <span class="label-text">N2 · Kinh doanh Tổng đài</span>
+          <p style="margin: 4px 0 2px 0; font-weight: 700;">TN: Nguyễn Thị Cúc (6 NS)</p>
+          <p class="helper-text">LĐ: PP Nguyễn Đăng Nguyên · Kênh tổng đài, Call Center, P2A Plus, Game B2B, Brandname.</p>
+        </div>
+        <div class="group-card">
+          <span class="label-text">N3 · Kinh doanh Đối tác</span>
+          <p style="margin: 4px 0 2px 0; font-weight: 700;">TN: Đặng Duy Thắng (6 NS)</p>
+          <p class="helper-text">LĐ: PP Hồ Công Huy · Ví, NH, chuỗi, Tỉnh/TP, Pack360, Data đa mạng, Giải pháp B2B/SME.</p>
+        </div>
+        <div class="group-card is-focus">
+          <span class="label-text">N4 · Phát triển Mô hình KD số mới</span>
+          <p style="margin: 4px 0 2px 0; font-weight: 700;">TN: Nguyễn Thị Thu Hiền (5 NS)</p>
+          <p class="helper-text">LĐ: PP Hồ Công Huy · Tìm nguồn SP mới, eSIM, Digital Goods trên DMP, SIM du lịch, NDAKey.</p>
+        </div>
+        <div class="group-card is-focus">
+          <span class="label-text">N5 · Chính sách &amp; Nghiệp vụ KD</span>
+          <p style="margin: 4px 0 2px 0; font-weight: 700;">TN: Bùi Thị Thùy Dương (7 NS)</p>
+          <p class="helper-text">LĐ: PP Nguyễn Đăng Nguyên · Triển khai/UAT trên DMP/MBG, chính sách B2C, KPI, tài nguyên đầu số.</p>
+        </div>
+      </div>
+
+      <!-- 5-Step Process Interactive Bar -->
+      <div class="steps-grid" role="tablist" aria-label="Quy trình 5 bước đưa sản phẩm mới lên DMP">
+        <button type="button" class="step-card is-active" id="step-btn-1" onclick="selectProcessStep(1)">
+          <span class="step-num">Bước 1 · Chủ trì N4</span>
+          <span class="step-name">Tìm &amp; đánh giá cơ hội</span>
+          <span class="helper-text">Chỉ tiêu &ge;1 mô hình thử nghiệm/quý</span>
+        </button>
+        <button type="button" class="step-card" id="step-btn-2" onclick="selectProcessStep(2)">
+          <span class="step-num">Bước 2 · Chủ trì N4</span>
+          <span class="step-name">Phương án kinh doanh</span>
+          <span class="helper-text">Giá vốn, biên, chia sẻ DT &amp; CCKT</span>
+        </button>
+        <button type="button" class="step-card" id="step-btn-3" onclick="selectProcessStep(3)">
+          <span class="step-num">Bước 3 · N4 + N5</span>
+          <span class="step-name">Thẩm định &amp; Hoàn thiện ĐK</span>
+          <span class="helper-text">Pháp lý, tích hợp DMP/1376, UAT</span>
+        </button>
+        <button type="button" class="step-card" id="step-btn-4" onclick="selectProcessStep(4)">
+          <span class="step-num">Bước 4 · Nhóm Kênh + N5</span>
+          <span class="step-name">Bàn giao &amp; Triển khai bán</span>
+          <span class="helper-text">Kế hoạch bán, chỉ tiêu, KPI kênh</span>
+        </button>
+        <button type="button" class="step-card" id="step-btn-5" onclick="selectProcessStep(5)">
+          <span class="step-num">Bước 5 · N4 + Kênh</span>
+          <span class="step-name">Đánh giá &amp; Tối ưu</span>
+          <span class="helper-text">Mở rộng, điều chỉnh hoặc dừng</span>
+        </button>
+      </div>
+
+      <div class="layer" id="step-detail-box" style="margin-bottom: var(--space-lg);"></div>
+
+      <!-- RACI Matrix -->
+      <div class="bordered-panel">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-md); margin-bottom: var(--space-md);">
+          <div>
+            <h3 class="subhead" style="margin-bottom: 2px;">Ma trận phân giao nhiệm vụ RACI (N1 – N5)</h3>
+            <p class="helper-text"><strong>A</strong>: Chịu trách nhiệm cuối cùng · <strong>R</strong>: Nhóm thực hiện · <strong>C</strong>: Được hỏi ý kiến · <strong>I</strong>: Được thông báo</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: end;">
+            <div class="field-group" style="min-width: 220px;">
+              <label class="field-label" for="raci-domain-filter">Nhóm đầu việc</label>
+              <select id="raci-domain-filter" class="select-ctrl" onchange="renderRaciTable()">
+                <option value="ALL">Tất cả 5 nhóm đầu việc</option>
+                <option value="1">1. Phát triển SP, mô hình B2C mới</option>
+                <option value="2">2. Kinh doanh trên kênh</option>
+                <option value="3">3. DV hiện hữu &amp; DMP/MBG</option>
+                <option value="4">4. Truyền thông &amp; Dữ liệu</option>
+                <option value="5">5. Kế hoạch, KPI &amp; Điều hành</option>
+              </select>
+            </div>
+            <div class="field-group" style="min-width: 220px;">
+              <label class="field-label" for="raci-group-filter">Lọc vai trò nhóm</label>
+              <select id="raci-group-filter" class="select-ctrl" onchange="renderRaciTable()">
+                <option value="ALL">Hiện đầy đủ 5 nhóm</option>
+                <option value="N4_N5">Trọng tâm N4 &amp; N5 (có A/R)</option>
+                <option value="N4">Chỉ việc N4 chủ trì/tham gia</option>
+                <option value="N5">Chỉ việc N5 chủ trì/tham gia</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="raci-table-wrap">
+          <table class="raci-table">
+            <thead>
+              <tr>
+                <th>Đầu mục công việc</th>
+                <th class="center">N1<br><span style="font-weight:400;">Online</span></th>
+                <th class="center">N2<br><span style="font-weight:400;">Tổng đài</span></th>
+                <th class="center">N3<br><span style="font-weight:400;">Đối tác</span></th>
+                <th class="center" style="background: var(--primary-container);">N4<br><span style="font-weight:400;">SP Mới</span></th>
+                <th class="center" style="background: var(--primary-container);">N5<br><span style="font-weight:400;">CS &amp; NV</span></th>
+              </tr>
+            </thead>
+            <tbody id="raci-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Xử lý giao thoa -->
+        <div class="layer" style="margin-top: var(--space-md);">
+          <span class="label-text" style="margin-bottom: var(--space-xs);">Nguyên tắc xử lý giao thoa &amp; ghi nhận KPI (không giao trùng doanh thu)</span>
+          <div class="playbook-grid">
+            <div class="bordered-panel">
+              <p style="margin: 0; font-weight: 700;">N4 phát triển SP · N1/N2/N3 bán</p>
+              <p class="helper-text" style="margin-top: 4px;">N4 chịu nguồn SP, giá vốn, chính sách thương mại. Nhóm kênh chịu bán hàng và doanh thu thực tế. KPI ghi nhận song song theo vai trò (DT SP mới cho N4, DT kênh cho N1/N2/N3).</p>
+            </div>
+            <div class="bordered-panel">
+              <p style="margin: 0; font-weight: 700;">N3 tìm khách DN cần dịch vụ dữ liệu</p>
+              <p class="helper-text" style="margin-top: 4px;">N1 chủ trì giải pháp, tư vấn VDS/SSA và phương án thương mại; N3 giới thiệu cơ hội và hỗ trợ quan hệ. N1 ghi nhận DT giải pháp, N3 ghi KPI phát triển khách.</p>
+            </div>
+            <div class="bordered-panel">
+              <p style="margin: 0; font-weight: 700;">N2 chạy chiến dịch bằng tệp dữ liệu</p>
+              <p class="helper-text" style="margin-top: 4px;">N1 phân tích dữ liệu, chấm điểm và cấp tệp theo yêu cầu; N2 tổ chức chiến dịch tổng đài và ghi nhận DT chiến dịch; N1 ghi KPI cung cấp dữ liệu.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION (2): MẪU THƯ MỜI HỢP TÁC CHUẨN -->
+    <section id="sec-invitation">
+      <div class="section-head">
+        <div>
+          <span class="label-text">Bộ công cụ tiếp cận đối tác mới · Mục (2)</span>
+          <h2 class="section-title">Mẫu <strong>Thư mời hợp tác chuẩn</strong> trên Digital Market Place</h2>
+        </div>
+        <span class="tag tag-gray">Tùy biến theo đối tác &amp; mô hình tích hợp</span>
+      </div>
+
+      <div class="two-col-asymmetric">
+        <div class="layer">
+          <h3 class="subhead">Tham số tùy biến Thư mời</h3>
+          <div class="field-group" style="margin-bottom: var(--space-md);">
+            <label class="field-label" for="inv-partner-select">Chọn nhanh đối tác trong danh mục (32)</label>
+            <select id="inv-partner-select" class="select-ctrl" onchange="applyPartnerToInvitation(this.value)">
+              <option value="">-- Nhập thủ công / Tùy chỉnh --</option>
+            </select>
+          </div>
+          <div class="field-group" style="margin-bottom: var(--space-md);">
+            <label class="field-label" for="inv-partner-name">Tên Quý Đối tác / Thương hiệu</label>
+            <input type="text" id="inv-partner-name" class="input-ctrl" value="Công ty Đối tác Nội dung số" oninput="renderInvitationLetter()">
+          </div>
+          <div class="field-group" style="margin-bottom: var(--space-md);">
+            <label class="field-label" for="inv-product-desc">Sản phẩm / Dịch vụ đề xuất hợp tác</label>
+            <input type="text" id="inv-product-desc" class="input-ctrl" value="Gói sản phẩm nội dung số / E-Voucher / License bản quyền" oninput="renderInvitationLetter()">
+          </div>
+          <div class="field-group" style="margin-bottom: var(--space-md);">
+            <label class="field-label" for="inv-model-select">Mô hình hợp tác đề xuất trên DMP</label>
+            <select id="inv-model-select" class="select-ctrl" onchange="renderInvitationLetter()">
+              <option value="digital_goods">1. Digital Goods (API/e-code, License, E-Voucher) &amp; Thanh toán đa kênh</option>
+              <option value="subscription">2. Thuê bao định kỳ qua đầu số 1376 (TKC/TKTT VinaPhone)</option>
+              <option value="hybrid">3. Mô hình Hybrid (Chu kỳ đầu ví/NH, gia hạn qua TKC VinaPhone)</option>
+              <option value="esim">4. Bộ KIT eSIM đồng thương hiệu (eSIM Giải trí / Giáo dục / Du lịch)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inv-sender-input">Đầu mối liên hệ VNPT VAS (Nhóm 4)</label>
+            <input type="text" id="inv-sender-input" class="input-ctrl" value="Nhóm Phát triển Mô hình Kinh doanh số mới — Trung tâm VNPT VAS (VNPT-Media)" oninput="renderInvitationLetter()">
+          </div>
+        </div>
+
+        <div class="bordered-panel">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+            <div>
+              <span class="label-text">Nội dung Email / Công văn mời hợp tác</span>
+              <strong id="inv-subject-line" style="font-size: var(--small-size);"></strong>
+            </div>
+            <div style="display: flex; gap: var(--space-sm);">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="copyInvitationSubject(this)">
+                <i data-lucide="copy" width="14" height="14" aria-hidden="true"></i> Sao chép Tiêu đề
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="copyInvitationBody(this)">
+                <i data-lucide="copy" width="14" height="14" aria-hidden="true"></i> Sao chép Thư mời
+              </button>
+            </div>
+          </div>
+          <textarea id="inv-body-textarea" class="textarea-ctrl" style="min-height: 360px; font-size: var(--small-size); background: var(--surface-container-low);"></textarea>
+          <p class="helper-text" id="inv-copy-feedback" style="margin-top: var(--space-xs); color: var(--positive);"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION (3): PLAYBOOK TIẾP CẬN & XỬ LÝ ĐỐI TÁC -->
+    <section id="sec-playbook">
+      <div class="section-head">
+        <div>
+          <span class="label-text">Hướng dẫn tác nghiệp N4 &amp; N5 · Mục (3)</span>
+          <h2 class="section-title">Playbook <strong>Tiếp cận &amp; Xử lý</strong> khi đã liên hệ được đối tác</h2>
+        </div>
+        <span class="tag tag-yellow">Chuẩn hóa theo VB 198, 2952, 201, 3776 &amp; TTr 641</span>
+      </div>
+
+      <div class="playbook-grid" style="margin-bottom: var(--space-md);">
+        <article class="playbook-card is-pos">
+          <span class="label-text">Giai đoạn 1 · Thẩm định luồng (3 màu)</span>
+          <h3 class="subhead" style="margin-top: 4px;">Sàng lọc nhanh theo tiêu chí dimarket.vn</h3>
+          <ul style="margin: 0; padding-left: 1.1rem; font-size: var(--small-size);">
+            <li><strong>Luồng Xanh (Ưu tiên DMP B2C):</strong> Giá trị đơn hàng phù hợp AOV 20k–100k (hoặc chia gói ngày 2k–6k, tháng 9k–90k qua 1376), sẵn API/kho e-code/license (như Lotte Cinema, VUIHOC, ELSA, LynkiD, Goldsun Food).</li>
+            <li><strong>Luồng Vàng (Thẩm định kỹ thuật/phạm vi):</strong> Giá vé/gói cao vượt hạn mức TKC (Ticketbox 100k–5tr, Tripi 500k–10tr) hoặc sản phẩm thiên về DN cần tách gói cá nhân (MISA) hoặc ca đang khựng (Golden Gate, CGV).</li>
+            <li><strong>Luồng Đỏ (Chuyển tuyến B2B):</strong> Phần mềm SaaS quản trị DN, Pentest/SOC 24/7 theo hợp đồng dự án (Base.vn, VinCSS, NCS, NetSecurity, ATM) &rarr; Bàn giao ngay cho <strong>Nhóm 3 (Kinh doanh Đối tác)</strong> đóng gói Combo SME.</li>
+          </ul>
+        </article>
+
+        <article class="playbook-card is-warn">
+          <span class="label-text">Giai đoạn 2 · Xử lý vướng mắc đàm phán</span>
+          <h3 class="subhead" style="margin-top: 4px;">4 Kịch bản xử lý khi gặp rào cản</h3>
+          <ul style="margin: 0; padding-left: 1.1rem; font-size: var(--small-size);">
+            <li><strong>Vượt hạn mức TKC:</strong> Đề xuất mô hình <strong>Hybrid</strong> (thu chu kỳ đầu qua ví/ngân hàng trên dimarket.vn, các chu kỳ sau gia hạn qua TKC) hoặc thanh toán 100% ngoài VT (TTr 641).</li>
+            <li><strong>Khó tích hợp API:</strong> Chuyển sang cơ chế nạp kho mã <strong>e-code / Voucher / License Code</strong> (như ELSA, Galaxy Cinema) — không cần tích hợp API phức tạp ở pha đầu.</li>
+            <li><strong>Chính sách hủy &amp; miễn phí ngày đầu:</strong> Áp dụng miễn cước ngày đầu cho TB đăng ký mới hoặc đăng ký lại sau 90 ngày (VB 201); thống nhất rõ cơ chế hủy: <em>giữ quyền lợi hết chu kỳ</em> (Học Mãi, KidsUp, OnGame) hay <em>hủy quyền lợi ngay</em> (Vui học, Reavol, GOSUN/T, English AI).</li>
+            <li><strong>Đối tác B2B khựng đàm phán chiết khấu:</strong> Kích hoạt đối tác thay thế cùng phân khúc (VD: Goldsun Food song song Golden Gate; Lotte/Galaxy song song CGV).</li>
+          </ul>
+        </article>
+
+        <article class="playbook-card">
+          <span class="label-text">Giai đoạn 3 · Bàn giao N4 &rarr; N5 triển khai</span>
+          <h3 class="subhead" style="margin-top: 4px;">Checklist đóng gói &amp; UAT trên DMP (VB 3776)</h3>
+          <ul style="margin: 0; padding-left: 1.1rem; font-size: var(--small-size);">
+            <li><strong>N4 chốt hồ sơ (T0):</strong> Thống nhất kịch bản SP, giá vốn, tỷ lệ chia sẻ doanh thu (CCKT TTr 641), kiểm duyệt nội dung &amp; pháp lý, ký hợp đồng.</li>
+            <li><strong>N5 khai báo &amp; cấu hình (2 ngày):</strong> Khai báo sản phẩm trên hệ thống DMP/MBG, hệ thống thành phần doanh thu &amp; báo cáo tập trung IT; thiết lập nhắc việc đầu mối trước hạn tối thiểu 2 giờ.</li>
+            <li><strong>Kết nối &amp; Test cước (2–7 ngày + 2 ngày):</strong> Truyền bộ tham số trừ cước linh hoạt qua VasCloud, kiểm tra nguyên tắc trừ 1 tài khoản (không trừ gộp TKC + TKTT theo VB 198) và cú pháp SMS 1376 (<code>DK/DM/DKP/DMP/DKD/DKM</code>, <code>MK</code>, <code>HUY</code>).</li>
+            <li><strong>Nghiệm thu &amp; Mở bán (3–5 ngày):</strong> N5 phối hợp ĐTSK (VNPT-IT) test đối soát thử nghiệm &rarr; Thông báo VNPT T/TP và bàn giao N1/N2/N3 mở bán.</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- Economic Mechanism Reference Box (TTr 641) -->
+      <div class="layer">
+        <span class="label-text" style="margin-bottom: var(--space-xs);">Khung Cơ chế Kinh tế nội bộ tham chiếu khi dựng Business Case (Tờ trình 641/TTr-VNPT Media-VAS &amp; QĐ 55)</span>
+        <div class="detail-meta-grid">
+          <div class="bordered-panel">
+            <strong style="font-size: var(--small-size);">1. Gói thuần nội dung số qua Tài khoản viễn thông (TKC/TKTT/Trả sau)</strong>
+            <p class="helper-text" style="margin-top: 4px;">
+              <strong>VNPT-Media: 90% &times; DTKH</strong> (Điều hành cung cấp/KD, bán hàng, triển khai giải pháp, tính cước, thu cước trả trước/ngoài VT, CSKH) · <strong>VNPT T/TP: 5% &times; DTKH</strong> (Thu cước, quản lý công nợ trả sau) · <strong>Công ty Mẹ - Tập đoàn: 5% &times; DTKH</strong> (VNPT-IT phối hợp nguồn số liệu). Giao dịch ngoài tài khoản viễn thông áp dụng theo cơ chế nhóm Dịch vụ thương mại dịch vụ số.
+            </p>
+          </div>
+          <div class="bordered-panel">
+            <strong style="font-size: var(--small-size);">2. Gói thuần nội dung số bán kèm Bộ KIT eSIM</strong>
+            <p class="helper-text" style="margin-top: 4px;">
+              Tách DTKH thành 2 phần: (a) <strong>Doanh thu eSIM</strong> (Tiền eSIM + phí hòa mạng): <strong>12,7% &times; DTKH</strong> cho đơn vị bán hàng (VNPT T/TP hoặc VNPT-Media nếu bán qua online/tổng đài/đối tác Media quản lý), <strong>75% &times; DTKH</strong> cho VNPT-Net (hạ tầng mạng lưới), phần còn lại về Tập đoàn; (b) <strong>Doanh thu gói nội dung số</strong> phân chia theo mục 1.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION (4): ROADMAP DMP 2026-2029 -->
+    <section id="sec-roadmap">
+      <div class="section-head">
+        <div>
+          <span class="label-text">Lộ trình phát triển &amp; Dự báo hiệu quả kinh doanh · Mục (4)</span>
+          <h2 class="section-title">Roadmap trực quan hóa <strong>DMP 2026–2029</strong> (dimarket.vn)</h2>
+        </div>
+        <div class="sync-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-chart-rev" onclick="setRoadmapChartMode('revenue')">Doanh thu (tỷ đồng)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-chart-vol" onclick="setRoadmapChartMode('volume')">Sản lượng (nghìn gói)</button>
+        </div>
+      </div>
+
+      <div class="roadmap-layout">
+        <div>
+          <div class="chart-box">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-sm);">
+              <div>
+                <h3 class="subhead" id="chart-title" style="margin-bottom: 2px;">Dự kiến Doanh thu DMP theo Ngành hàng (2027–2029)</h3>
+                <span class="label-text" id="chart-unit">Đơn vị: Tỷ đồng · Nguồn: Phụ lục 02, Tờ trình 641/TTr-VNPT Media-VAS</span>
+              </div>
+              <span class="tag tag-blue num-tabular" id="chart-total-badge">2029: 42,33 tỷ đ</span>
+            </div>
+            <div style="position: relative; height: 290px; min-height: 290px;">
+              <canvas id="roadmapChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Key assumptions strip -->
+          <div class="layer" style="margin-top: var(--space-md);">
+            <span class="label-text" style="margin-bottom: var(--space-xs);">Giả định thị trường &amp; Quy mô khách hàng (Phụ lục 02 — TTr 641)</span>
+            <p class="helper-text">
+              Thị trường 56,1 triệu người mua sắm trực tuyến (~55% dân số 2025), 90% mua qua di động (<strong>50,49 triệu người dùng</strong>). Tỷ lệ chuyển đổi trên DMP năm 2027 đạt 0,5% (<strong>252.450 KH</strong>) &rarr; tăng +15% năm 2028 (<strong>290.318 KH</strong>) &rarr; tăng +20% năm 2029 (<strong>348.381 KH</strong>). Giá TB/đơn hàng: E-Voucher/AI 100k · KIT eSIM 100k · License 70k · OTT/VOD/Music 35k · Education/Book/Game 20k.
+            </p>
+          </div>
+        </div>
+
+        <div class="timeline-list">
+          <div class="timeline-item is-done">
+            <span class="label-text">2026 · GTM, Số hóa quy trình &amp; Chuyển đổi TMĐT</span>
+            <h3 class="subhead" style="margin: 4px 0;">Khởi chạy dimarket.vn &amp; Vận hành 5 nhóm PTKD</h3>
+            <p class="helper-text">
+              <strong>11/02/2026 (VB 198):</strong> GTM Digital Market (1376), đạt &gt;20 SP thuần nội dung số, lũy kế hết T9/2026 đạt gần <strong>500 triệu đồng</strong>.<br>
+              <strong>05–06/2026 (VB 3776):</strong> Thí điểm 2 năm (01/06/2026–31/05/2028) rút ngắn &ge;50% thời gian triển khai.<br>
+              <strong>09–11/2026 (VB 1139, TTr 641):</strong> Xin cấp lại mã định danh phân nhóm TMĐT, vận hành mô hình 5 nhóm PTKD từ 15/11/2026.
+            </p>
+          </div>
+
+          <div class="timeline-item">
+            <span class="label-text">2027 · Mở rộng SKU, Thanh toán đa kênh &amp; KIT eSIM</span>
+            <h3 class="subhead" style="margin: 4px 0;">Mục tiêu 252.450 KH · Doanh thu 30,67 tỷ đồng</h3>
+            <p class="helper-text">
+              Mở rộng E-Voucher/Gift Card (Lotte, Galaxy, VNtix, LynkiD, Goldsun, Pluxee, TAPTAP), triển khai thanh toán ngoài viễn thông &amp; Hybrid, ra mắt bộ <strong>KIT eSIM đồng thương hiệu</strong> (eSIM Idol, Giải trí, Music Care, Du lịch). Sản lượng 782.595 gói thuần nội dung số (29,41 tỷ) + 12.623 KIT eSIM (1,26 tỷ).
+            </p>
+          </div>
+
+          <div class="timeline-item">
+            <span class="label-text">2028 · Big Data, Affiliate &amp; Tổng kết 24 tháng thí điểm</span>
+            <h3 class="subhead" style="margin: 4px 0;">Mục tiêu 290.318 KH (+15%) · Doanh thu 35,27 tỷ đồng</h3>
+            <p class="helper-text">
+              Triển khai phân hệ <strong>VNPT Audiences</strong> (ứng dụng Big Data tối ưu Cross-sale/Up-sale) và <strong>VNPT Affiliate Networks</strong> (mạng lưới tiếp thị liên kết). Tháng 05/2028 tổng kết 24 tháng triển khai cơ chế thí điểm báo cáo Tập đoàn. Sản lượng đạt 899.984 gói thuần nội dung số + 14.516 KIT eSIM.
+            </p>
+          </div>
+
+          <div class="timeline-item">
+            <span class="label-text">2029 · Tăng tốc quy mô sàn TMĐT nội dung số</span>
+            <h3 class="subhead" style="margin: 4px 0;">Mục tiêu 348.381 KH (+20%) · Doanh thu 42,33 tỷ đồng</h3>
+            <p class="helper-text">
+              Khẳng định vị thế trung tâm kết nối sản phẩm dịch vụ số của VNPT: <strong>1.079.981 gói</strong> thuần nội dung số (40,59 tỷ đồng) + <strong>17.419 bộ KIT eSIM</strong> (1,74 tỷ đồng), tổng doanh thu đạt <strong>42.328.291.500 đồng</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="portal-footer">
+      <span>Nguồn dữ liệu: VB 1616/VNPT-CLSP, 3776/VNPT-CLSP, 198/VNPT VNP-KHCN, 2952/4181/201/390/595-VNPT VNP-SP, 1139/VNPT-MEDIA-CLSP, 10/TB-VNPT-Media-VAS, Tờ trình 641/TTr-VNPT Media-VAS, Mô hình 5 nhóm PTKD (15/11/2026), Book1.csv &amp; Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv.</span>
+      <span>Cổng điều hành nội bộ Nhóm 4 &amp; Nhóm 5 PTKD · dimarket.vn</span>
+    </footer>
+  </div>
+
+  <!-- MODAL THÊM / SỬA ĐỐI TÁC -->
+  <div class="modal-backdrop" id="partner-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <span class="label-text">Quản trị danh mục đối tác DMP</span>
+          <h2 class="subhead" id="modal-title" style="margin: 2px 0 0 0;">Thêm đối tác mới</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closePartnerModal()" aria-label="Đóng hộp thoại">
+          <i data-lucide="x" width="16" height="16" aria-hidden="true"></i> Đóng
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label" for="m-name">Tên SPDV / Đối tác *</label>
+          <input type="text" id="m-name" class="input-ctrl" placeholder="VD: Lotte Cinema Việt Nam">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="m-category">Lĩnh vực *</label>
+          <input type="text" id="m-category" class="input-ctrl" placeholder="VD: Giải trí, Giáo dục, Ẩm thực, License...">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="m-status">Phân loại luồng DMP *</label>
+          <select id="m-status" class="select-ctrl">
+            <option value="Xanh">Xanh · Tiềm năng</option>
+            <option value="Vàng">Vàng · Đã liên hệ / Cần thẩm định</option>
+            <option value="Đỏ">Đỏ · Không tiềm năng B2C DMP</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="m-status-detail">Nhãn trạng thái chi tiết</label>
+          <input type="text" id="m-status-detail" class="input-ctrl" placeholder="VD: Xanh · Tiềm năng / Vàng · Cần thẩm định kỹ thuật">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="m-score">Điểm phù hợp DMP (thang 10)</label>
+          <input type="text" id="m-score" class="input-ctrl" placeholder="VD: 9.0/10">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="m-group641">Nhóm sản phẩm DMP (Tờ trình 641)</label>
+          <input type="text" id="m-group641" class="input-ctrl" placeholder="VD: E-Voucher, AI / Bộ KIT eSIM">
+        </div>
+        <div class="field-group full-span">
+          <label class="field-label" for="m-integration">Mô hình tích hợp &amp; Thanh toán DMP</label>
+          <input type="text" id="m-integration" class="input-ctrl" placeholder="VD: API cấp e-code + Thanh toán đa kênh (TKC &amp; Ví/NH)">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="m-retail">Giá bán lẻ trên thị trường</label>
+          <input type="text" id="m-retail" class="input-ctrl" placeholder="VD: 75k - 150k/vé">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="m-wholesale">Giá bán buôn / Chiết khấu B2B</label>
+          <input type="text" id="m-wholesale" class="input-ctrl" placeholder="VD: Chiết khấu đại lý B2B 15-25%">
+        </div>
+        <div class="field-group full-span">
+          <label class="field-label" for="m-eval">Đánh giá chi tiết theo tiêu chí dimarket.vn</label>
+          <textarea id="m-eval" class="textarea-ctrl" placeholder="Đánh giá mức độ khớp với AOV, API, TKC/Hybrid..."></textarea>
+        </div>
+        <div class="field-group full-span">
+          <label class="field-label" for="m-progress">Hiện trạng trao đổi &amp; Việc cần làm tiếp theo</label>
+          <textarea id="m-progress" class="textarea-ctrl" placeholder="Đã liên hệ hay chưa, bước tiếp theo..."></textarea>
+        </div>
+        <div class="field-group full-span">
+          <label class="field-label" for="m-desc">Mô tả SPDV &amp; Khách hàng mục tiêu</label>
+          <textarea id="m-desc" class="textarea-ctrl" placeholder="Mô tả ngắn gọn về sản phẩm dịch vụ..."></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="m-channels">Kênh bán hiện tại</label>
+          <input type="text" id="m-channels" class="input-ctrl" placeholder="VD: Website/App, e-voucher, Kênh đối tác">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="m-general">Đánh giá chung &amp; Xếp hạng ưu tiên</label>
+          <input type="text" id="m-general" class="input-ctrl" placeholder="VD: Ưu tiên CAO...">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="m-link">Website / App</label>
+          <input type="text" id="m-link" class="input-ctrl" placeholder="VD: www.tenwebsite.vn">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="m-address">Địa chỉ công ty</label>
+          <input type="text" id="m-address" class="input-ctrl" placeholder="Địa chỉ trụ sở...">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="m-contact">Contact liên hệ</label>
+          <input type="text" id="m-contact" class="input-ctrl" placeholder="Tên, SĐT, Email đầu mối đối tác">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="m-pm">PM phụ trách (VNPT VAS)</label>
+          <input type="text" id="m-pm" class="input-ctrl" placeholder="Nhân sự Nhóm 4 / Nhóm 5 phụ trách">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span class="helper-text" id="modal-error-msg" style="margin-right: auto; color: var(--error); font-weight: 700;"></span>
+        <button type="button" class="btn btn-secondary" onclick="closePartnerModal()">Hủy bỏ</button>
+        <button type="button" class="btn btn-primary" onclick="savePartnerFromModal()">Lưu đối tác &amp; Đồng bộ</button>
+      </div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ======================================================================
+       1. INITIAL GROUNDED DATA: 32 PARTNERS (18 CSV v2 + 14 Book1.csv / DMP Live)
+       ====================================================================== */
+    const INITIAL_PARTNERS = [
+      {
+        id: `p-19`, stt: 1, csvStt: `v2 #19`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `Giải trí`, name: `Lotte Cinema Việt Nam`, score: `9.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng`,
+        group641: `E-Voucher, AI / OTT, VOD, Music`,
+        integration: `API/Kho e-code vé xem phim + Bundle Data / eSIM Giải trí`,
+        evalDetail: `Cực kỳ phù hợp DMP (tương đồng CGV nhưng chiết khấu B2B cởi mở hơn); dễ đóng gói e-code vé phim hoặc ghép Bộ KIT eSIM Giải trí.`,
+        progress: `Chưa liên hệ. Việc cần làm: Liên hệ đầu mối B2B/Event để hỏi chính sách giá sỉ e-code vé xem phim và combo bắp nước.`,
+        desc: `Hệ thống rạp chiếu phim lớn thứ 2 Việt Nam, cung cấp mã vé điện tử (e-code/e-voucher), thẻ quà tặng và combo F&B tại rạp.`,
+        retail: `75k - 150k/vé; Combo 80k - 150k.`,
+        wholesale: `Giá sỉ B2B linh hoạt theo số lượng cam kết`,
+        channels: `Website/App; e-code; Kênh doanh nghiệp/đối tác.`,
+        general: `Ưu tiên CAO. Độ phủ rạp toàn quốc chỉ sau CGV, chiết khấu đại lý B2B thường cởi mở và cạnh tranh hơn CGV, dễ làm gói cước Data + Vé xem phim.`,
+        link: `www.lottecinemavn.com`,
+        address: `Tầng 3, TTTM Lotte, 469 Nguyễn Hữu Thọ, P. Tân Hưng, TP.HCM`,
+        contact: `Ms. Như: 0938 834 481 (nhutran@lotte.vn) | Ms. Nhi: 0849 181 279 (caouyennhi@lotte.vn) | Tel: (028) 3775 2524`,
+        pm: ``
+      },
+      {
+        id: `p-24`, stt: 2, csvStt: `v2 #24`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `Giáo dục`, name: `VUIHOC.vn`, score: `9.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng`,
+        group641: `Education, Book, Game`,
+        integration: `Thuê bao ngày/tháng qua đầu số 1376 & dimarket.vn + Hybrid`,
+        evalDetail: `Khớp 100% mô hình Học Mãi/OLM đang chạy trên DMP (gói ngày 5k–20k, miễn phí ngày đầu, gia hạn định kỳ qua TKC hoặc Hybrid).`,
+        progress: `Chưa liên hệ. Việc cần làm: Liên hệ bộ phận hợp tác EdTech đề xuất đóng gói gói cước Data học tập + Tài khoản VUIHOC K12.`,
+        desc: `Nền tảng học trực tuyến K12 (lớp 1-12) bám sát chương trình SGK mới với hơn 2.000 video bài giảng và hệ thống luyện thi.`,
+        retail: `500k - 2.500k/khóa học năm.`,
+        wholesale: `Chiết khấu đại lý phân phối / Chia sẻ doanh thu (Rev-share)`,
+        channels: `App/Web VUIHOC; Kênh đại lý/trường học.`,
+        general: `Ưu tiên CAO. Mô hình sản phẩm tương đồng Học Mãi và OLM, nội dung chất lượng, rất dễ bán bundle cho tệp phụ huynh sử dụng mạng VNPT.`,
+        link: `vuihoc.vn`,
+        address: `Tầng 1, Tòa nhà Rivera Park, 69 Vũ Trọng Phụng, Q. Thanh Xuân, Hà Nội`,
+        contact: `Công ty CP VH EdTech | Tel: 0987 810 990 | Email: hotro@vuihoc.vn`,
+        pm: ``
+      },
+      {
+        id: `p-26`, stt: 3, csvStt: `v2 #26`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `Giáo dục`, name: `ELSA Speak Việt Nam`, score: `9.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng`,
+        group641: `Education, Book, Game / E-Voucher, AI`,
+        integration: `API cấp License Code gói 1/3/6 tháng + eSIM Giáo dục`,
+        evalDetail: `Rất phù hợp DMP: tích hợp nhanh qua License Code, có thể chia gói ngắn hạn qua TKC/1376 hoặc ghép Bộ KIT eSIM Giáo dục (đã có gói ES1/ES7 trên DMP).`,
+        progress: `Chưa liên hệ mở rộng License Code. Việc cần làm: Liên hệ đội ngũ BD Việt Nam để đàm phán mua sỉ hoặc phân phối License Code gói ELSA Pro / Premium.`,
+        desc: `Ứng dụng học phát âm và giao tiếp tiếng Anh bằng công nghệ nhận diện giọng nói AI độc quyền; có sẵn cơ chế cấp mã kích hoạt (Voucher/License Code).`,
+        retail: `500k - 2.000k/gói 6 tháng - trọn đời.`,
+        wholesale: `Giá sỉ License Code cho Telco/Doanh nghiệp (chiết khấu 20-40%)`,
+        channels: `App ELSA Speak; Mã kích hoạt B2B.`,
+        general: `Ưu tiên CAO. Đã có kinh nghiệm hợp tác với nhiều nhà mạng và ngân hàng tại Việt Nam, tích hợp đơn giản qua mã kích hoạt (không cần tích hợp API phức tạp).`,
+        link: `vn.elsaspeak.com`,
+        address: `29/11 Bùi Thị Xuân, P.2, Q. Tân Bình, TP.HCM`,
+        contact: `Công ty TNHH ELSA | Hotline: 1900 633 413 | Email: support@elsanow.io`,
+        pm: ``
+      },
+      {
+        id: `p-17`, stt: 4, csvStt: `v2 #17`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `E-voucher Aggregator / B2B`, name: `LynkiD`, score: `9.0/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng`,
+        group641: `E-Voucher, AI (Digital Goods)`,
+        integration: `Tích hợp API kho quà + Thanh toán đa kênh (TKC & Ví/NH)`,
+        evalDetail: `Rất sát mô hình DMP: sẵn hạ tầng API kho quà mở, nhiều voucher mệnh giá vừa/nhỏ phù hợp bán lẻ và đổi ưu đãi trên dimarket.vn.`,
+        progress: `Chưa liên hệ. Việc cần làm: Liên hệ bộ phận Partnership/BD để trao đổi kết nối API kho quà đổi điểm lên My VNPT / VNPT Money.`,
+        desc: `Nền tảng tích điểm đổi quà mở (Open Loyalty) quy mô lớn gắn với hệ sinh thái ngân hàng và hàng ngàn thương hiệu bán lẻ, F&B, dịch vụ.`,
+        retail: `Theo thương hiệu/SKU; nhiều mệnh giá hoặc đổi điểm 0Đ.`,
+        wholesale: `Chiết khấu đại lý / chia sẻ doanh thu qua API`,
+        channels: `App LynkiD; API tích hợp; Kho quà đối tác.`,
+        general: `Ưu tiên RẤT CAO. Có sẵn hạ tầng API kết nối kho quà nhanh chóng, mạnh về các chiến dịch voucher kích cầu tần suất cao trên siêu ứng dụng.`,
+        link: `lynkid.vn`,
+        address: `Hà Nội & TP.HCM (Công ty CP Công nghệ & Dịch vụ LynkiD)`,
+        contact: `Hotline: 1900 636 835 | Email: support@lynkid.vn`,
+        pm: ``
+      },
+      {
+        id: `p-20`, stt: 5, csvStt: `v2 #20`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `Giải trí`, name: `Galaxy Cinema`, score: `9.0/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng`,
+        group641: `E-Voucher, AI / OTT, VOD, Music`,
+        integration: `Kho e-code / Ticket Voucher + Bundle Data / eSIM Giải trí`,
+        evalDetail: `Thương hiệu rạp Việt mạnh, giá vé sỉ rõ ràng (từ 95k ~ sát AOV 100k của nhóm E-Voucher trên DMP), triển khai nhanh.`,
+        progress: `Chưa liên hệ. Việc cần làm: Liên hệ trực tiếp đầu mối Gift Voucher để lấy báo giá sỉ Ticket Voucher / e-code cho chiến dịch bundle.`,
+        desc: `Cụm rạp chiếu phim thương hiệu Việt hàng đầu, cung cấp Ticket Voucher, Gift Voucher và combo bắp nước áp dụng toàn hệ thống.`,
+        retail: `Từ 95k/Ticket Voucher 2D; nhiều mệnh giá Gift Voucher.`,
+        wholesale: `Ưu đãi chiết khấu theo số lượng đặt mua B2B`,
+        channels: `Website/App; e-voucher/Voucher giấy; Doanh nghiệp.`,
+        general: `Ưu tiên CAO. Thương hiệu quen thuộc với giới trẻ, chính sách giá voucher B2B rõ ràng (từ 95k/vé), dễ triển khai nhanh.`,
+        link: `www.galaxycine.vn`,
+        address: `Tầng M, 3/9 Võ Văn Tần, P. Võ Thị Sáu, Q.3, TP.HCM`,
+        contact: `Ms. Gia Vy (Phụ trách Gift/Ticket Voucher): 0901 986 408 | Email: vyog@galaxystudio.vn | Hotline: 1900 2224`,
+        pm: ``
+      },
+      {
+        id: `p-28`, stt: 6, csvStt: `v2 #28`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `Vé Giải trí + Du lịch`, name: `VNtix`, score: `9.0/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng`,
+        group641: `E-Voucher, AI / Bộ KIT eSIM Du lịch`,
+        integration: `API xuất vé QR tức thì + Thanh toán đa kênh / eSIM Du lịch`,
+        evalDetail: `Lấy trực tiếp vé Sun World, VinWonders bằng mã QR qua API, không lo tồn kho, phù hợp bán lẻ trên DMP.`,
+        progress: `Chưa liên hệ. Việc cần làm: Liên hệ trực tiếp qua hotline/email để lấy bảng giá đại lý B2B vé Sun World, VinWonders và các khu vui chơi nội địa.`,
+        desc: `Nền tảng phân phối vé vui chơi giải trí B2B kết nối trực tiếp hơn 100 điểm đến tại Việt Nam (Sun World, VinWonders...) xuất vé mã QR tức thì.`,
+        retail: `150k - 1.500k/vé.`,
+        wholesale: `Giá gốc đại lý B2B (chiết khấu 5% - 15%)`,
+        channels: `Cổng B2B VNtix; API xuất vé QR.`,
+        general: `Ưu tiên CAO. Giải quyết bài toán lấy nguồn vé gốc giá đại lý của các tập đoàn du lịch lớn trong nước mà không cần ký lẻ tẻ từng khu vui chơi.`,
+        link: `vntix.vn`,
+        address: `34A Hoài Thanh, Ngũ Hành Sơn, Đà Nẵng`,
+        contact: `Công ty TNHH VNtix | Tel: 0935 088 001 | Email: info@vntix.vn`,
+        pm: ``
+      },
+      {
+        id: `p-16`, stt: 7, csvStt: `v2 #16`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `E-voucher Aggregator / B2B`, name: `Pluxee Việt Nam (Sodexo)`, score: `8.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng`,
+        group641: `E-Voucher, AI (Digital Goods)`,
+        integration: `API cấp mã tự động + Thanh toán ngoài viễn thông / B2B2C`,
+        evalDetail: `Phù hợp cao làm nguồn cung E-Voucher đa thương hiệu trên dimarket.vn (AOV ~100k); cần làm rõ API cấp mã lẻ theo từng giao dịch B2C thay vì chỉ bán sỉ B2B.`,
+        progress: `Chưa liên hệ. Việc cần làm: Gửi email giới thiệu nhu cầu hợp tác nguồn hàng e-voucher cho VinaPhone Plus / quà tặng B2B và đặt lịch họp trao đổi chiết khấu.`,
+        desc: `Nền tảng phúc lợi nhân viên và quà tặng doanh nghiệp (Pluxee Gift / e-voucher đa thương hiệu); phục vụ doanh nghiệp, loyalty, marketing quy mô lớn.`,
+        retail: `Theo thương hiệu/SKU; nhiều mệnh giá (50k - 5.000k).`,
+        wholesale: `Chiết khấu B2B theo sản lượng cam kết`,
+        channels: `Website/App; API; B2B Portal; e-voucher.`,
+        general: `Ưu tiên RẤT CAO. Tập đoàn toàn cầu uy tín (tiền thân Sodexo), mạng lưới hàng trăm thương hiệu lớn, quy trình hóa đơn/chứng từ B2B chuẩn mực. Phù hợp làm nguồn hàng quà tặng tri ân.`,
+        link: `www.pluxee.vn`,
+        address: `Phòng 3.22B, Văn phòng Toong, 126 Nguyễn Thị Minh Khai, P. Xuân Hòa, TP.HCM`,
+        contact: `Công ty TNHH MTV Pluxee Việt Nam | Hotline: 1900 4456 | Liên hệ B2B qua form trên pluxee.vn`,
+        pm: ``
+      },
+      {
+        id: `p-18`, stt: 8, csvStt: `v2 #18`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `E-voucher Aggregator / B2B`, name: `TAPTAP (VUI Việt Nam)`, score: `8.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng`,
+        group641: `E-Voucher, AI (Digital Goods)`,
+        integration: `API cấp mã e-voucher + Thanh toán đa kênh / Hybrid`,
+        evalDetail: `Tệp thương hiệu F&B/tiện lợi tiêu dùng hàng ngày cao, dễ tạo SKU mệnh giá 20k–100k bán trên dimarket.vn.`,
+        progress: `Chưa liên hệ. Việc cần làm: Gửi email tới partnerships@taptap.com.vn đề xuất hợp tác cross-loyalty và phân phối gói voucher F&B/tiện lợi.`,
+        desc: `Nền tảng liên minh tích điểm & đổi ưu đãi đa thương hiệu (The Coffee House, Jollibee, 7-Eleven, Galaxy Cinema...).`,
+        retail: `Theo thương hiệu/SKU; mệnh giá nhỏ & vừa (20k - 500k).`,
+        wholesale: `Chiết khấu B2B / Affiliate theo lượt đổi`,
+        channels: `App TAPTAP; API; Đối tác liên kết.`,
+        general: `Ưu tiên CAO. Tệp thương hiệu F&B và cửa hàng tiện lợi tần suất tiêu dùng hàng ngày cao, phù hợp kích hoạt người dùng ví VNPT Money.`,
+        link: `taptap.com.vn`,
+        address: `Lầu 11, Tòa nhà Báo Lao Động, 198 Nguyễn Thị Minh Khai, P. Xuân Hòa, TP.HCM`,
+        contact: `Công ty TNHH Thương mại VUI Việt Nam | Email Partnership: partnerships@taptap.com.vn | CSKH: info@taptap.com.vn | Tel: (028) 7304 6446 / 1900 888 884`,
+        pm: ``
+      },
+      {
+        id: `p-22`, stt: 9, csvStt: `v2 #22`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `Ẩm thực`, name: `Goldsun Food`, score: `8.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng`,
+        group641: `E-Voucher, AI (Digital Goods)`,
+        integration: `API/e-voucher chuỗi nhà hàng + Thanh toán đa kênh`,
+        evalDetail: `Bổ sung trực tiếp cho ca Golden Gate đang khựng; danh mục >200 nhà hàng (King BBQ, ThaiExpress...) dễ đóng gói voucher 100k trên DMP.`,
+        progress: `Chưa liên hệ. Việc cần làm: Liên hệ đầu mối B2B/RedPlus đề xuất hợp tác phân phối e-voucher chuỗi nhà hàng (King BBQ, ThaiExpress, Hotpot Story...).`,
+        desc: `Tập đoàn F&B sở hữu >200 nhà hàng đa thương hiệu (King BBQ, ThaiExpress, Hotpot Story, Seoul Garden, Tasaki BBQ, Khao Lao...).`,
+        retail: `Theo thương hiệu/nhà hàng/mệnh giá (100k - 1.000k).`,
+        wholesale: `Chiết khấu đại lý B2B theo cam kết doanh số`,
+        channels: `App RedPlus; Website; e-voucher doanh nghiệp.`,
+        general: `Ưu tiên CAO. Đối thủ trực tiếp của Golden Gate với danh mục thương hiệu lẩu/nướng lớn, độ mở đàm phán chiết khấu B2B thường linh hoạt hơn.`,
+        link: `goldsunfood.vn`,
+        address: `Hà Nội & TP.HCM (Công ty CP Goldsun Food)`,
+        contact: `Hotline: 1900 234 546 | Email: info@goldsunfood.vn`,
+        pm: ``
+      },
+      {
+        id: `p-25`, stt: 10, csvStt: `v2 #25`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `Giáo dục`, name: `Prep.vn`, score: `8.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng`,
+        group641: `Education, Book, Game / E-Voucher, AI`,
+        integration: `Cấp mã kích hoạt khóa học + Thanh toán Hybrid (Chu kỳ đầu ngoài VT, gia hạn VT)`,
+        evalDetail: `Sản phẩm luyện thi AI hot; giá khóa trọn gói cao nên tối ưu nhất khi áp dụng mô hình Hybrid hoặc chia gói theo tháng trên DMP.`,
+        progress: `Chưa liên hệ. Việc cần làm: Liên hệ bộ phận Partnership đề xuất phân phối mã khóa học luyện thi IELTS/TOEIC/HSK tích hợp AI.`,
+        desc: `Nền tảng học & luyện thi thông minh (IELTS, TOEIC, HSK) ứng dụng AI chấm chữa bài chi tiết; KH mục tiêu là học sinh THPT, sinh viên, người đi làm.`,
+        retail: `1.000k - 6.000k/lộ trình học.`,
+        wholesale: `Chiết khấu đại lý phân phối mã kích hoạt / Affiliate`,
+        channels: `Website/App Prep; Kênh đối tác giáo dục.`,
+        general: `Ưu tiên CAO. Thương hiệu EdTech tăng trưởng nóng, ARPU cao, phù hợp bán chéo qua My VNPT và các gói cước sinh viên VinaPhone.`,
+        link: `prepedu.com`,
+        address: `Tòa nhà Vinaconex, 34 Láng Hạ, Đống Đa / 39 Ngõ 12 Trần Kim Xuyến, Cầu Giấy, Hà Nội`,
+        contact: `Công ty CP Công nghệ Prep | Hotline: 0931 428 899`,
+        pm: ``
+      },
+      {
+        id: `p-27`, stt: 11, csvStt: `v2 #27`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `Vé Giải trí + Du lịch`, name: `Klook Việt Nam`, score: `8.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng`,
+        group641: `E-Voucher, AI / Bộ KIT eSIM Du lịch`,
+        integration: `Affiliate / Partner API + Ghép Bộ KIT eSIM Du lịch`,
+        evalDetail: `Tương đồng KKday/Globaltix trong Book1.csv; rất phù hợp bán kèm Bộ KIT eSIM Du lịch và thanh toán ngoài viễn thông trên dimarket.vn.`,
+        progress: `Chưa liên hệ. Việc cần làm: Đăng ký/liên hệ chương trình Klook Partner & Affiliate để tích hợp vé tham quan, khu vui chơi, eSIM du lịch.`,
+        desc: `Nền tảng OTA hàng đầu châu Á về vé tham quan (Sun World, VinWonders, Disneyland...), tour trải nghiệm, xe đưa đón và sim du lịch.`,
+        retail: `100k - 10.000k/dịch vụ.`,
+        wholesale: `Hoa hồng Affiliate 5% - 12% tùy danh mục`,
+        channels: `App/Web Klook; Partner API / Affiliate Link.`,
+        general: `Ưu tiên CAO. Tương đồng KKday và Globaltix, kho sản phẩm du lịch quốc tế và nội địa cực lớn, hút chi tiêu tệp KH hay đi du lịch.`,
+        link: `www.klook.com/vi/`,
+        address: `15B/8 Lê Thánh Tôn, P. Bến Nghé (P. Sài Gòn), Q.1, TP.HCM`,
+        contact: `Công ty TNHH Du lịch Klook Việt Nam | Email: support@klook.com | Đăng ký đối tác qua affiliate.klook.com`,
+        pm: ``
+      },
+      {
+        id: `p-23`, stt: 12, csvStt: `v2 #23`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `Ẩm thực`, name: `QSR Việt Nam`, score: `8.0/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng`,
+        group641: `E-Voucher, AI (Digital Goods)`,
+        integration: `e-voucher mệnh giá nhỏ/vừa + Thanh toán TKC / Ví`,
+        evalDetail: `Mệnh giá combo nhỏ (50k–200k) rất vừa tầm thanh toán qua tài khoản viễn thông VinaPhone và đầu số 1376.`,
+        progress: `Chưa liên hệ. Việc cần làm: Liên hệ văn phòng HCM/HN để kết nối bộ phận B2B Voucher cho chuỗi The Pizza Company, Dairy Queen, Swensen's.`,
+        desc: `Đơn vị vận hành >130 cửa hàng ẩm thực & thức ăn nhanh (The Pizza Company, Dairy Queen, Swensen's, Chang, Aka House).`,
+        retail: `50k - 500k/voucher hoặc combo.`,
+        wholesale: `Chiết khấu B2B theo số lượng phát hành`,
+        channels: `Website/App; e-voucher; Kênh đối tác.`,
+        general: `Ưu tiên TRUNG BÌNH - CAO. Giá trị đơn hàng vừa phải, rất dễ đóng gói làm voucher tặng kèm khi khách hàng đăng ký mới Internet/MyTV.`,
+        link: `qsrvietnam.com`,
+        address: `Lầu 10, Tòa nhà Lottery, 77 Trần Nhân Tôn, P. An Đông, TP.HCM`,
+        contact: `VP HCM: (028) 7308 3377 | VP HN: (024) 7300 1680 | Liên hệ qua qsrvietnam.com/contact`,
+        pm: ``
+      },
+      {
+        id: `p-21`, stt: 13, csvStt: `v2 #21`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `Giải trí`, name: `Ticketbox`, score: `7.5/10`,
+        status: `Vàng`, statusDetail: `Vàng · Cần thẩm định kỹ thuật`,
+        group641: `E-Voucher, AI (Vé sự kiện)`,
+        integration: `Affiliate / API đặt vé sự kiện qua thanh toán ngoài viễn thông`,
+        evalDetail: `Hút tệp Gen Z săn vé concert, nhưng giá trị vé cao (100k–5.000k) vượt hạn mức TKC nên bắt buộc dùng luồng thanh toán ngoài viễn thông trên DMP.`,
+        progress: `Chưa liên hệ. Việc cần làm: Liên hệ đề xuất tích hợp Mini-app đặt vé sự kiện/concert trên VNPT Money hoặc phân phối mã giảm giá vé.`,
+        desc: `Nền tảng phân phối vé sự kiện âm nhạc, liveshow, kịch nghệ, thể thao và workshop lớn nhất Việt Nam (thuộc Tiki).`,
+        retail: `100k - 5.000k/vé tùy sự kiện.`,
+        wholesale: `Hoa hồng Affiliate / Chia sẻ phí dịch vụ`,
+        channels: `Website/App Ticketbox; Đối tác ví điện tử.`,
+        general: `Ưu tiên TRUNG BÌNH - CAO. Đánh trúng xu hướng săn vé concert/show âm nhạc của Gen Z, phù hợp làm đặc quyền hội viên VinaPhone Plus.`,
+        link: `ticketbox.vn`,
+        address: `Tầng 3, Tháp A, Tòa nhà Viettel, 285 Cách Mạng Tháng Tám, P.12, Q.10, TP.HCM`,
+        contact: `Công ty TNHH Ticketbox | Hotline: 1900 6408 | Email: support@ticketbox.vn`,
+        pm: ``
+      },
+      {
+        id: `p-29`, stt: 14, csvStt: `v2 #29`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `Vé Giải trí + Du lịch`, name: `Tripi (VNTravel / VNLife)`, score: `7.0/10`,
+        status: `Vàng`, statusDetail: `Vàng · Cần thẩm định phạm vi`,
+        group641: `E-Voucher, AI (Dịch vụ du lịch)`,
+        integration: `White-label / Travel API + Thanh toán ngoài viễn thông`,
+        evalDetail: `Hạ tầng API mạnh nhưng thiên về vé máy bay/khách sạn giá trị lớn; cần rà soát ranh giới sản phẩm trên dimarket.vn và đối soát QĐ 55.`,
+        progress: `Chưa liên hệ. Việc cần làm: Liên hệ bộ phận B2B Travel API để tích hợp đặt vé máy bay, khách sạn vào VNPT Money / My VNPT.`,
+        desc: `Nền tảng công nghệ du lịch B2B2C lớn tại Việt Nam (hệ sinh thái VNLife), chuyên cung cấp API đặt vé máy bay, phòng khách sạn cho ngân hàng và ví điện tử.`,
+        retail: `500k - 10.000k/giao dịch.`,
+        wholesale: `Chia sẻ hoa hồng đại lý vé máy bay/khách sạn`,
+        channels: `App Tripi; White-label / Travel API.`,
+        general: `Ưu tiên TRUNG BÌNH - CAO. Hạ tầng API đã được kiểm chứng trên hàng chục ứng dụng ngân hàng lớn tại Việt Nam.`,
+        link: `tripi.vn`,
+        address: `Tầng 11, Tòa nhà Peak View, 36 Hoàng Cầu, Q. Đống Đa / Tầng 20 HUD Tower, 37 Lê Văn Lương, Hà Nội`,
+        contact: `Hotline: 1900 2084 | Email: hotro@tripi.vn`,
+        pm: ``
+      },
+      {
+        id: `p-32`, stt: 15, csvStt: `v2 #32`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `License`, name: `MISA (MISA AMIS / eSign)`, score: `6.5/10`,
+        status: `Vàng`, statusDetail: `Vàng · Cần thẩm định gói SME/Cá nhân`,
+        group641: `License (Security, Productivity)`,
+        integration: `Phân phối License gói nhỏ / Bán chéo SME (Phối hợp Nhóm 3)`,
+        evalDetail: `Nhóm License (Security, Productivity) là ngành hàng chủ lực của DMP (AOV ~70k), nhưng MISA thiên về phần mềm kế toán/quản trị DN; cần lọc riêng các gói nhẹ/cá nhân hoặc chuyển Nhóm 3.`,
+        progress: `Chưa liên hệ. Việc cần làm: Liên hệ Trung tâm Kinh doanh Doanh nghiệp MISA để đề xuất gói Combo SME (Internet/HĐĐT VNPT + Phần mềm kế toán/quản trị MISA).`,
+        desc: `Nền tảng quản trị doanh nghiệp hợp nhất (MISA AMIS: Kế toán, HRM, CRM), phần mềm bán hàng CukCuk/eShop và chữ ký số từ xa MISA eSign.`,
+        retail: `Từ 1.500k - 20.000k/năm tùy gói.`,
+        wholesale: `Hoa hồng đại lý / Hợp tác bán chéo (Cross-sell) tệp SME`,
+        channels: `Kênh B2B / Đại lý / Cộng tác viên.`,
+        general: `Ưu tiên RẤT CAO. Tệp khách hàng SME cực lớn và trùng khớp với tệp doanh nghiệp sử dụng Internet, Hóa đơn điện tử, Chữ ký số của VNPT.`,
+        link: `www.misa.vn`,
+        address: `Tầng 9, Tòa nhà Technosoft, Phố Duy Tân, Q. Cầu Giấy, Hà Nội`,
+        contact: `Công ty CP MISA | Hotline: 090 488 5833 | Tel HN: (024) 3762 7891 | Email: contact@misa.com.vn / esales@han.misa.com.vn`,
+        pm: ``
+      },
+      {
+        id: `p-33`, stt: 16, csvStt: `v2 #33`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `License`, name: `Base.vn`, score: `5.0/10`,
+        status: `Đỏ`, statusDetail: `Đỏ · Không tiềm năng DMP B2C`,
+        group641: `License (Security, Productivity) – Chuyển tuyến B2B`,
+        integration: `Chuyển giao Nhóm 3 (Kinh doanh Đối tác) đóng gói Combo SME`,
+        evalDetail: `Phần mềm SaaS quản trị doanh nghiệp theo user/tháng, không phù hợp mô hình bán lẻ B2C trên sàn dimarket.vn; nên chuyển sang kênh B2B/SME.`,
+        progress: `Chưa liên hệ. Việc cần làm: Bàn giao Nhóm 3 liên hệ bộ phận Đối tác (Partnership) để xây dựng gói chuyển đổi số toàn diện cho SME kết hợp hạ tầng viễn thông VNPT.`,
+        desc: `Nền tảng quản trị và điều hành doanh nghiệp SaaS hàng đầu Việt Nam (Quản lý công việc, quy trình, nhân sự, tài chính) phục vụ >9.000 doanh nghiệp.`,
+        retail: `Tính theo gói user/tháng (từ 1.000k/tháng).`,
+        wholesale: `Chia sẻ doanh thu / Chiết khấu kênh phân phối B2B`,
+        channels: `Kênh B2B / Tư vấn chuyển đổi số.`,
+        general: `Ưu tiên CAO ở kênh B2B/SME (Nhóm 3). Thương hiệu SaaS uy tín nhất cho phân khúc doanh nghiệp vừa và nhỏ đang tăng trưởng, dễ bán kèm đường truyền/Cloud của VNPT.`,
+        link: `base.vn`,
+        address: `Tầng 16, Tháp A, Tòa nhà HUD Tower, 37 Lê Văn Lương, Q. Thanh Xuân, Hà Nội`,
+        contact: `Công ty CP Base Enterprise | Hotline MB: (024) 2244 1313 | Hotline MN: 0896 69 1313 | Email: contact@base.vn`,
+        pm: ``
+      },
+      {
+        id: `p-30`, stt: 17, csvStt: `v2 #30`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `License`, name: `VinCSS (An ninh mạng)`, score: `4.0/10`,
+        status: `Đỏ`, statusDetail: `Đỏ · Không tiềm năng DMP B2C`,
+        group641: `License (Security, Productivity) – Chuyển tuyến B2B`,
+        integration: `Chuyển giao Nhóm 3 (Kinh doanh Đối tác) khai thác dự án B2B`,
+        evalDetail: `Tương tự NetSecurity/ATM trong Book1.csv: giải pháp FIDO2/Pentest chuyên sâu cho doanh nghiệp/ngân hàng, không phù hợp bán lẻ B2C qua 1376/dimarket.vn.`,
+        progress: `Chưa liên hệ. Việc cần làm: Bàn giao Nhóm 3 liên hệ bộ phận Giải pháp Doanh nghiệp để trao đổi hợp tác OEM/phân phối giải pháp xác thực không mật khẩu FIDO2 & Pentest.`,
+        desc: `Công ty dịch vụ an ninh mạng thuộc Vingroup; mạnh về xác thực không mật khẩu chuẩn quốc tế FIDO2, bảo mật IoT, kiểm thử xâm nhập (Pentest) và SOC.`,
+        retail: `Theo gói dự án / License doanh nghiệp.`,
+        wholesale: `Chiết khấu đại lý / Liên danh dự án B2B`,
+        channels: `Kênh B2B / Dự án doanh nghiệp & Chính phủ.`,
+        general: `Ưu tiên CAO ở mảng dự án B2B. Sản phẩm đạt chuẩn quốc tế FIDO2, bổ trợ tốt cho mảng hạ tầng số và dịch vụ tin cậy của VNPT khi chào thầu khối Tài chính - Ngân hàng.`,
+        link: `vincss.net`,
+        address: `Tầng 20A, Vincom Center, 45A Lý Tự Trọng, Q.1, TP.HCM`,
+        contact: `Công ty CP Dịch vụ An ninh mạng VinCSS | Hotline: +84 96 725 9794 | Form liên hệ: vincss.net/vi/lien-he`,
+        pm: ``
+      },
+      {
+        id: `p-31`, stt: 18, csvStt: `v2 #31`, source: `Doi_Tac_Tiem_Nang_VNPT_Mo_Rong-v2.csv`,
+        category: `License`, name: `NCS (An ninh mạng Quốc gia VN)`, score: `3.5/10`,
+        status: `Đỏ`, statusDetail: `Đỏ · Không tiềm năng DMP B2C`,
+        group641: `License (Security, Productivity) – Chuyển tuyến B2B`,
+        integration: `Chuyển giao Nhóm 3 (Kinh doanh Đối tác) liên danh B2B`,
+        evalDetail: `Dịch vụ giám sát SOC 24/7 cho tổ chức/doanh nghiệp, không thuộc luồng sản phẩm thuần nội dung số B2C trên DMP.`,
+        progress: `Chưa liên hệ. Việc cần làm: Bàn giao Nhóm 3 liên hệ trao đổi hợp tác liên danh cung cấp dịch vụ giám sát SOC 24/7 và giải pháp ATTT cho khối DN/Tổ chức.`,
+        desc: `Công ty CP Công nghệ An ninh mạng Quốc gia Việt Nam; chuyên sâu dịch vụ SOC 24/7, Threat Intelligence, Pentest và nền tảng giám sát an toàn mạng.`,
+        retail: `Theo gói dịch vụ thuê bao SOC / dự án.`,
+        wholesale: `Chia sẻ doanh thu / Liên danh B2B`,
+        channels: `Kênh B2B / Dự án tổ chức, doanh nghiệp.`,
+        general: `Ưu tiên CAO ở mảng dự án B2B. Đội ngũ chuyên gia ATTT đầu ngành, mô hình tương đồng NetSecurity/ATM trong danh sách hiện có của VNPT.`,
+        link: `ncsgroup.vn`,
+        address: `Hà Nội & TP.HCM (Công ty CP Công nghệ An ninh mạng Quốc gia Việt Nam)`,
+        contact: `Tel: (024) 85 888 000 | Email: info@ncsgroup.vn`,
+        pm: ``
+      },
+      /* 14 đối tác tham chiếu từ Book1.csv & Văn bản triển khai DMP chính thức */
+      {
+        id: `p-b1`, stt: 19, csvStt: `Book1 #1`, source: `Tham chiếu Book1.csv trong tài liệu mở rộng`,
+        category: `Giải trí`, name: `CGV Việt Nam`, score: `8.5/10`,
+        status: `Vàng`, statusDetail: `Vàng · Đã liên hệ (Book1.csv)`,
+        group641: `E-Voucher, AI / OTT, VOD, Music`,
+        integration: `API/Kho e-code vé xem phim + Bundle Data`,
+        evalDetail: `Chuỗi rạp chiếu phim lớn nhất Việt Nam; được dẫn chiếu làm mốc so sánh cho Lotte Cinema (chiết khấu B2B thường chặt hơn Lotte Cinema).`,
+        progress: `Đã đưa vào danh sách Book1.csv; tiếp tục theo dõi đàm phán chiết khấu B2B song song với Lotte Cinema & Galaxy Cinema.`,
+        desc: `Hệ thống rạp chiếu phim CGV Việt Nam — đối tác e-code vé phim và combo giải trí (tham chiếu từ Book1.csv).`,
+        retail: `Theo giá vé rạp CGV`,
+        wholesale: `Chiết khấu đại lý B2B (đang thẩm định so với Lotte Cinema)`,
+        channels: `Web/App CGV; e-voucher doanh nghiệp`,
+        general: `Tham chiếu trực tiếp từ Book1.csv; có thể cập nhật chi tiết liên hệ từ sheet gốc qua Google Sheets.`,
+        link: `Tham chiếu Book1.csv`,
+        address: `TP.HCM (Chưa kèm chi tiết trong trích lục Book1.csv)`,
+        contact: `Cập nhật từ Book1.csv hoặc sửa trực tiếp trên cổng`,
+        pm: ``
+      },
+      {
+        id: `p-b2`, stt: 20, csvStt: `Book1 #2`, source: `Tham chiếu Book1.csv trong tài liệu mở rộng`,
+        category: `Ẩm thực`, name: `Golden Gate`, score: `7.5/10`,
+        status: `Vàng`, statusDetail: `Vàng · Đang khựng đàm phán`,
+        group641: `E-Voucher, AI (Digital Goods)`,
+        integration: `API/e-voucher chuỗi nhà hàng + Thanh toán đa kênh`,
+        evalDetail: `Chuỗi F&B lớn (Gogi House, Kichi-Kichi, Manwah...); ghi chú tại mục Goldsun Food cho thấy "ca Golden Gate đang khựng".`,
+        progress: `Đang khựng tiến trình đàm phán. Đề xuất rà soát lại điều khoản chiết khấu hoặc đẩy mạnh Goldsun Food thay thế/song song.`,
+        desc: `Tập đoàn ẩm thực Golden Gate sở hữu các chuỗi nhà hàng lẩu nướng phổ biến (tham chiếu từ Book1.csv).`,
+        retail: `Theo mệnh giá e-voucher chuỗi nhà hàng`,
+        wholesale: `Đang vướng mắc chiết khấu/điều khoản B2B`,
+        channels: `App The Golden Spoon; e-voucher`,
+        general: `Được dẫn chiếu từ Book1.csv với trạng thái đang khựng; cần xử lý theo Playbook đàm phán hoặc chuyển trọng tâm sang Goldsun Food.`,
+        link: `Tham chiếu Book1.csv`,
+        address: `Hà Nội / Toàn quốc (Chưa kèm chi tiết trong trích lục Book1.csv)`,
+        contact: `Cập nhật từ Book1.csv hoặc sửa trực tiếp trên cổng`,
+        pm: ``
+      },
+      {
+        id: `p-b3`, stt: 21, csvStt: `Book1 #3`, source: `Tham chiếu Book1.csv trong tài liệu mở rộng`,
+        category: `Vé Giải trí + Du lịch`, name: `KKday`, score: `8.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng (Book1.csv)`,
+        group641: `E-Voucher, AI / Bộ KIT eSIM Du lịch`,
+        integration: `Affiliate / Partner API + Ghép Bộ KIT eSIM Du lịch`,
+        evalDetail: `Nền tảng OTA du lịch quốc tế và nội địa; được dẫn chiếu tại dòng Klook Việt Nam ("Tương đồng KKday/Globaltix trong Book1.csv").`,
+        progress: `Có trong danh mục Book1.csv. Phối hợp đánh giá cùng Klook & Globaltix cho mảng eSIM Du lịch và vé trải nghiệm.`,
+        desc: `Nền tảng OTA cung cấp vé tham quan, tour trải nghiệm và dịch vụ du lịch quốc tế/nội địa (tham chiếu từ Book1.csv).`,
+        retail: `Theo dịch vụ du lịch & vé tham quan`,
+        wholesale: `Hoa hồng Affiliate / Partner API`,
+        channels: `Web/App KKday; Partner API`,
+        general: `Phù hợp đóng gói cùng Bộ KIT eSIM Du lịch và thanh toán ngoài viễn thông trên dimarket.vn.`,
+        link: `Tham chiếu Book1.csv`,
+        address: `Chưa kèm chi tiết trong trích lục Book1.csv`,
+        contact: `Cập nhật từ Book1.csv hoặc sửa trực tiếp trên cổng`,
+        pm: ``
+      },
+      {
+        id: `p-b4`, stt: 22, csvStt: `Book1 #4`, source: `Tham chiếu Book1.csv trong tài liệu mở rộng`,
+        category: `Vé Giải trí + Du lịch`, name: `Globaltix`, score: `8.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Tiềm năng (Book1.csv)`,
+        group641: `E-Voucher, AI / Bộ KIT eSIM Du lịch`,
+        integration: `Partner API xuất vé du lịch + Ghép Bộ KIT eSIM Du lịch`,
+        evalDetail: `Nền tảng phân phối vé khu vui chơi & điểm tham quan B2B; được dẫn chiếu tại dòng Klook Việt Nam trong Book1.csv.`,
+        progress: `Có trong danh mục Book1.csv. Đánh giá nguồn vé gốc/API song song với VNtix và Klook.`,
+        desc: `Nền tảng phân phối vé điện tử du lịch & giải trí B2B khu vực châu Á (tham chiếu từ Book1.csv).`,
+        retail: `Theo điểm tham quan & khu vui chơi`,
+        wholesale: `Giá đại lý B2B qua Partner API`,
+        channels: `Cổng B2B Globaltix; API`,
+        general: `Bổ trợ kho vé quốc tế & nội địa cho nhóm sản phẩm du lịch trên DMP.`,
+        link: `Tham chiếu Book1.csv`,
+        address: `Chưa kèm chi tiết trong trích lục Book1.csv`,
+        contact: `Cập nhật từ Book1.csv hoặc sửa trực tiếp trên cổng`,
+        pm: ``
+      },
+      {
+        id: `p-b5`, stt: 23, csvStt: `Book1 #5`, source: `Tham chiếu Book1.csv trong tài liệu mở rộng`,
+        category: `License`, name: `NetSecurity`, score: `4.0/10`,
+        status: `Đỏ`, statusDetail: `Đỏ · Không tiềm năng DMP B2C`,
+        group641: `License (Security, Productivity) – Chuyển tuyến B2B`,
+        integration: `Chuyển giao Nhóm 3 (Kinh doanh Đối tác) khai thác dự án B2B`,
+        evalDetail: `Được dẫn chiếu tại dòng VinCSS & NCS ("Tương tự NetSecurity/ATM trong Book1.csv"): giải pháp an toàn thông tin doanh nghiệp, không phù hợp B2C 1376.`,
+        progress: `Không triển khai luồng DMP B2C; chuyển tuyến B2B/SME cho Nhóm 3 theo dõi.`,
+        desc: `Giải pháp an ninh mạng chuyên sâu cho doanh nghiệp/tổ chức (tham chiếu từ Book1.csv).`,
+        retail: `Theo dự án / License doanh nghiệp`,
+        wholesale: `Liên danh / Đại lý B2B`,
+        channels: `Kênh B2B / Dự án`,
+        general: `Xếp loại Đỏ trên kênh B2C DMP theo đúng tiêu chí giống VinCSS và NCS.`,
+        link: `Tham chiếu Book1.csv`,
+        address: `Chưa kèm chi tiết trong trích lục Book1.csv`,
+        contact: `Cập nhật từ Book1.csv hoặc chuyển Nhóm 3`,
+        pm: ``
+      },
+      {
+        id: `p-b6`, stt: 24, csvStt: `Book1 #6`, source: `Tham chiếu Book1.csv trong tài liệu mở rộng`,
+        category: `License`, name: `ATM (An toàn mạng)`, score: `4.0/10`,
+        status: `Đỏ`, statusDetail: `Đỏ · Không tiềm năng DMP B2C`,
+        group641: `License (Security, Productivity) – Chuyển tuyến B2B`,
+        integration: `Chuyển giao Nhóm 3 (Kinh doanh Đối tác) khai thác dự án B2B`,
+        evalDetail: `Được dẫn chiếu tại dòng VinCSS & NCS ("Tương tự NetSecurity/ATM trong Book1.csv"): giải pháp ATTT B2B, không phù hợp bán lẻ B2C trên dimarket.vn.`,
+        progress: `Không triển khai luồng DMP B2C; bàn giao Nhóm 3 khai thác tệp B2B/SME.`,
+        desc: `Đơn vị cung cấp giải pháp an toàn mạng cho tổ chức, doanh nghiệp (tham chiếu từ Book1.csv).`,
+        retail: `Theo gói dịch vụ / dự án B2B`,
+        wholesale: `Liên danh / Chiết khấu B2B`,
+        channels: `Kênh B2B / Dự án`,
+        general: `Xếp loại Đỏ đối với kênh bán lẻ B2C DMP.`,
+        link: `Tham chiếu Book1.csv`,
+        address: `Chưa kèm chi tiết trong trích lục Book1.csv`,
+        contact: `Cập nhật từ Book1.csv hoặc chuyển Nhóm 3`,
+        pm: ``
+      },
+      {
+        id: `p-b7`, stt: 25, csvStt: `Book1 #7`, source: `Tham chiếu Book1.csv trong tài liệu mở rộng`,
+        category: `Giáo dục`, name: `OLM.vn`, score: `9.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Đang chạy trên DMP`,
+        group641: `Education, Book, Game`,
+        integration: `Thuê bao ngày/tháng qua đầu số 1376 & dimarket.vn`,
+        evalDetail: `Đang vận hành thực tế trên DMP; được dẫn chiếu tại dòng VUIHOC.vn ("mô hình Học Mãi/OLM đang chạy trên DMP").`,
+        progress: `Đang chạy ổn định trên hệ thống DMP; dùng làm mô hình chuẩn để nhân bản cho VUIHOC.vn và các EdTech K12.`,
+        desc: `Nền tảng học trực tuyến OLM dành cho học sinh phổ thông (tham chiếu mô hình đang chạy trên DMP từ Book1.csv).`,
+        retail: `Gói ngày/tháng qua TKC 1376`,
+        wholesale: `Chia sẻ doanh thu Telco / DMP`,
+        channels: `dimarket.vn; SMS 1376`,
+        general: `Đối tác giáo dục K12 đang khai thác hiệu quả trên DMP.`,
+        link: `olm.vn`,
+        address: `Hà Nội`,
+        contact: `Đang vận hành trên DMP`,
+        pm: ``
+      },
+      {
+        id: `p-d1`, stt: 26, csvStt: `VB 390`, source: `VB 390/VNPT VNP-SP (11/09/2026)`,
+        category: `Giáo dục`, name: `Học Mãi (HOCMAI)`, score: `9.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Đã triển khai DMP`,
+        group641: `Education, Book, Game`,
+        integration: `Thuê bao ngày HM5 (5.000đ/ngày, miễn phí ngày đầu) qua 1376 & dimarket.vn`,
+        evalDetail: `Chính thức triển khai từ 11/09/2026 theo VB 390; kho video bài giảng, đề thi từ lớp 1 đến lớp 12 với >500 giáo viên.`,
+        progress: `Đã khai trương chính thức (Mã HM5). Hủy trước hết hiệu lực vẫn được dùng hết chu kỳ đã thanh toán gần nhất.`,
+        desc: `Mạng xã hội học tập trực tuyến K12 (lớp 1–12), học không giới hạn 1 môn/ngày của khối lớp lựa chọn, tư vấn tuyển sinh & thi thử.`,
+        retail: `5.000đ/ngày (có VAT), gia hạn hàng ngày.`,
+        wholesale: `Theo hợp đồng DMP hiện hành`,
+        channels: `dimarket.vn; SMS 1376; App HOCMAI (iOS/Android)`,
+        general: `Sản phẩm chủ lực mảng Giáo dục trên DMP; mô hình tham chiếu cho VUIHOC.vn.`,
+        link: `hocmai.vn`,
+        address: `Hà Nội`,
+        contact: `Đầu mối VNP: Trần Văn Hùng (0889928862 - hungtv@vnpt.vn)`,
+        pm: ``
+      },
+      {
+        id: `p-d2`, stt: 27, csvStt: `VB 198/2952`, source: `VB 198 (11/02/2026) & VB 2952 (26/05/2026)`,
+        category: `License`, name: `Norton 360 (Standard / Deluxe)`, score: `9.0/10`,
+        status: `Xanh`, statusDetail: `Xanh · Đã triển khai DMP`,
+        group641: `Security, Productivity`,
+        integration: `Gói không gia hạn qua 1376 & dimarket.vn (NS360 miễn phí 30 ngày, NS1U 459k, ND360 599k)`,
+        evalDetail: `Sản phẩm bảo mật bản quyền đa lớp (AI Scam Protection, SafeCam, Dark Web Monitoring, VPN, 10GB Cloud Backup, Password Manager).`,
+        progress: `Đã triển khai chính thức 3 gói: NS360 (0đ/30 ngày), NS1U (459.000đ/12 tháng 1 thiết bị), ND360 (599.000đ/12 tháng 3 thiết bị).`,
+        desc: `Giải pháp bảo mật toàn diện cho PC & di động chống virus, ransomware, phishing từ Norton.`,
+        retail: `NS360: Miễn phí 30 ngày; NS1U: 459.000đ/năm; ND360: 599.000đ/năm.`,
+        wholesale: `Theo hợp đồng đối tác License trên DMP`,
+        channels: `dimarket.vn; SMS 1376; my.norton.com/home/setup`,
+        general: `Nhóm License Security cốt lõi của DMP.`,
+        link: `my.norton.com/home/setup`,
+        address: `Đối tác triển khai qua VNPT VAS`,
+        contact: `Đầu mối SP: Hà Thị Hồng Thái (094 664 0236 - thaihth@vnpt.vn)`,
+        pm: ``
+      },
+      {
+        id: `p-d3`, stt: 28, csvStt: `VB 198/201`, source: `VB 198 (11/02/2026) & VB 201 (12/08/2026)`,
+        category: `Giáo dục`, name: `KidsUP (Tiếng Việt & Pro 4in1)`, score: `9.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Đã triển khai DMP`,
+        group641: `Education, Book, Game`,
+        integration: `Thuê bao ngày gia hạn tự động qua 1376 (KIDTV 3k/ngày; KP Kidsup Pro 6k/ngày)`,
+        evalDetail: `Ứng dụng AI cá nhân hóa cho trẻ 2–12 tuổi (Montessori, Soroban, Tiếng Việt, English); 01 tài khoản dùng đồng thời 02 thiết bị, chuyển thiết bị 5 lần/năm.`,
+        progress: `Đang kinh doanh chính thức. Lưu ý nghiệp vụ: KH không thể đăng ký KIDTV và KP tại cùng 1 thời điểm; hủy vẫn dùng đến hết chu kỳ.`,
+        desc: `Hệ sinh thái học tập tích hợp trò chơi và giáo viên AI dành cho trẻ mầm non và tiểu học.`,
+        retail: `KIDTV: 3.000đ/ngày; Kidsup Pro (KP): 6.000đ/ngày.`,
+        wholesale: `Theo hợp đồng DMP hiện hành`,
+        channels: `dimarket.vn; SMS 1376; App KidsUP (iOS/Android)`,
+        general: `Sản phẩm giáo dục chuyển đổi cao trên TKC.`,
+        link: `www.kidsup.net/kidsup-pro/`,
+        address: `Đối tác KidsUP`,
+        contact: `Đầu mối VNP: Trần Văn Hùng (0889928862)`,
+        pm: ``
+      },
+      {
+        id: `p-d4`, stt: 29, csvStt: `VB 2952/201`, source: `VB 2952 (26/05/2026) & VB 201 (12/08/2026)`,
+        category: `Giáo dục / Sách số`, name: `Reavol (Sách tóm tắt)`, score: `9.0/10`,
+        status: `Xanh`, statusDetail: `Xanh · Đã triển khai DMP`,
+        group641: `Education, Book, Game`,
+        integration: `Thuê bao ngày/tháng/năm (DOC3 2k, DOC15 9k, DOC108 108k) + Miễn phí ngày đầu`,
+        evalDetail: `Ứng dụng sách tóm tắt đọc/nghe cho phép đăng nhập tối đa 04 thiết bị; áp dụng miễn phí ngày đầu cho TB mới hoặc đăng ký lại sau 90 ngày (VB 201).`,
+        progress: `Đang khai thác; lưu ý không đăng ký đồng thời DOC3/DOC15/DOC108; hủy gói sẽ cắt quyền lợi ngay tại thời điểm hủy.`,
+        desc: `Ứng dụng sách tóm tắt đọc & nghe nội dung chính các cuốn sách nổi tiếng thế giới.`,
+        retail: `DOC3: 2.000đ/ngày; DOC15: 9.000đ/tháng; DOC108: 108.000đ/12 tháng.`,
+        wholesale: `Theo hợp đồng DMP hiện hành`,
+        channels: `dimarket.vn; SMS 1376; reavol.m14.vn/login`,
+        general: `Đa dạng chu kỳ giá nhỏ, rất phù hợp TKC VinaPhone.`,
+        link: `reavol.m14.vn/login`,
+        address: `Đối tác Reavol`,
+        contact: `Đầu mối VNP: Trần Văn Hùng (0889928862)`,
+        pm: ``
+      },
+      {
+        id: `p-d5`, stt: 30, csvStt: `VB 4181`, source: `VB 4181/VNPT VNP-SP (30/06/2026)`,
+        category: `License`, name: `Microsoft Office 365`, score: `9.5/10`,
+        status: `Xanh`, statusDetail: `Xanh · Đã triển khai DMP`,
+        group641: `Security, Productivity`,
+        integration: `Thuê bao gia hạn tự động 30 ngày / 360 ngày (MC 55k; MC1 610k)`,
+        evalDetail: `License Office 365 bản quyền (Word, Excel, PowerPoint, Defender, OneDrive 5TB chia sẻ thêm 4 account, đăng nhập tối đa 5 thiết bị cùng lúc).`,
+        progress: `Đã triển khai chính thức từ 30/06/2026 trên dimarket.vn và đầu số 1376.`,
+        desc: `Bộ ứng dụng văn phòng Microsoft Office 365 và lưu trữ đám mây OneDrive bảo mật, không quảng cáo.`,
+        retail: `MC: 55.000đ/30 ngày; MC1: 610.000đ/360 ngày.`,
+        wholesale: `Theo hợp đồng phân phối License DMP`,
+        channels: `dimarket.vn; SMS 1376; www.office.com`,
+        general: `Sản phẩm chủ lực kéo ARPU nhóm Security & Productivity.`,
+        link: `www.office.com`,
+        address: `Đối tác phân phối Microsoft License`,
+        contact: `Đầu mối VNP: Trần Văn Hùng (0889928862)`,
+        pm: ``
+      },
+      {
+        id: `p-d6`, stt: 31, csvStt: `VB 201`, source: `VB 201/VNPT VNP-SP (12/08/2026)`,
+        category: `Giải trí / Game`, name: `GosuPlay (GOSUN / GOSUT)`, score: `9.0/10`,
+        status: `Xanh`, statusDetail: `Xanh · Đã triển khai DMP`,
+        group641: `Education, Book, Game`,
+        integration: `Thuê bao tự động qua 1376 (GON 4.000đ/ngày VIP1; GOT 90.000đ/30 ngày VIP2)`,
+        evalDetail: `Mở khóa tài khoản VIP1/VIP2 Games trên GosuPlay với các game độc quyền tại Việt Nam.`,
+        progress: `Đã triển khai chính thức từ 12/08/2026. Không đăng ký cùng lúc GON và GOT; hủy gói sẽ cắt quyền lợi ngay.`,
+        desc: `Cổng game độc quyền GosuPlay cung cấp đặc quyền tài khoản VIP1 & VIP2 trên nhiều thiết bị di động.`,
+        retail: `GON: 4.000đ/ngày; GOT: 90.000đ/30 ngày.`,
+        wholesale: `Theo hợp đồng DMP hiện hành`,
+        channels: `dimarket.vn; SMS 1376; gosucorp.vn`,
+        general: `Bổ sung mạnh cho mảng Game tăng trưởng 117,5% cùng kỳ (TB 10/TB-VNPT-Media-VAS).`,
+        link: `gosucorp.vn`,
+        address: `Đối tác GOSU`,
+        contact: `Đầu mối VNP: Trần Văn Hùng (0889928862)`,
+        pm: ``
+      },
+      {
+        id: `p-d7`, stt: 32, csvStt: `VB 201`, source: `VB 201/VNPT VNP-SP (12/08/2026)`,
+        category: `Giải trí / Game`, name: `LXgame (Xtel)`, score: `9.0/10`,
+        status: `Xanh`, statusDetail: `Xanh · Đã triển khai DMP`,
+        group641: `Education, Book, Game`,
+        integration: `Thuê bao ngày gia hạn tự động qua 1376 (LXG 5.000đ/ngày, miễn phí ngày đầu)`,
+        evalDetail: `Cổng Game Portal chơi game không quảng cáo (chiến đấu, giải mã, đố vui, đua xe, hành động); hủy giữ quyền lợi đến hết chu kỳ.`,
+        progress: `Đã triển khai chính thức từ 12/08/2026 trên DMP (cùng với OnGame GA, QuickFun QFN/QFT, English AI EAI đang vận hành trên sàn).`,
+        desc: `Cổng Game Portal LXgame không quảng cáo làm phiền dành cho thuê bao di động.`,
+        retail: `LXG: 5.000đ/ngày (miễn phí ngày đầu).`,
+        wholesale: `Theo hợp đồng DMP hiện hành`,
+        channels: `dimarket.vn; SMS 1376; laxanh.xtel.vn`,
+        general: `Sản phẩm giải trí đa thể loại phù hợp bán chéo trên TKC.`,
+        link: `laxanh.xtel.vn`,
+        address: `Đối tác Xtel`,
+        contact: `Đầu mối VNP: Trần Văn Hùng (0889928862)`,
+        pm: ``
+      }
+    ];
+
+    /* ======================================================================
+       2. 5-STEP PROCESS & RACI DATA (FROM VAS 5-GROUP MODEL 15/11/2026)
+       ====================================================================== */
+    const PROCESS_STEPS = [
+      {
+        step: 1,
+        title: `Bước 1: Tìm và đánh giá cơ hội`,
+        lead: `Nhóm Phát triển Mô hình Kinh doanh số mới (N4)`,
+        coord: `Tham vấn N1, N2, N3 về nhu cầu thị trường & kênh bán`,
+        summary: `Khảo sát nhu cầu khách hàng, xu hướng thị trường trong nước & quốc tế, đối thủ cạnh tranh, năng lực cung cấp của đối tác và tiềm năng doanh thu.`,
+        deliverables: [
+          `Phân loại đối tác theo 3 luồng DMP (Xanh / Vàng / Đỏ) và đánh giá độ khớp AOV 20k–100k.`,
+          `Mục tiêu KPI N4: Mỗi quý đưa ít nhất 01 mô hình mới vào thử nghiệm.`,
+          `Cập nhật cơ hội vào Danh mục quản lý chung (SP, khách hàng, cơ hội) do N5 tổng hợp.`
+        ],
+        dmpLink: `Tương ứng Bước 1 Quy trình DMP (T0): VNPT-Media tìm kiếm đối tác, thống nhất kịch bản SP, kiểm duyệt nội dung & hồ sơ đối tác.`
+      },
+      {
+        step: 2,
+        title: `Bước 2: Phương án kinh doanh (Business Case)`,
+        lead: `Nhóm Phát triển Mô hình Kinh doanh số mới (N4)`,
+        coord: `Tham vấn N1, N2, N3 (kênh) và N5 (chính sách giá & rủi ro)`,
+        summary: `Xây dựng đầy đủ bài toán giá vốn, giá bán, biên lợi nhuận, cơ chế chia sẻ doanh thu (Rev-share / Chiết khấu B2B), xác định tệp khách hàng mục tiêu và kênh triển khai.`,
+        deliverables: [
+          `Áp dụng khung CCKT Tờ trình 641 (90% Media / 5% TTP / 5% Tập đoàn cho thu cước viễn thông; hoặc 12,7% Bán hàng / 75% VNPT-Net cho phần eSIM).`,
+          `Chọn phương thức thu cước: Thuần TKC/1376, Thuần ngoài viễn thông, hay Hybrid (chu kỳ đầu ví/NH, gia hạn TKC).`,
+          `Đánh giá rủi ro pháp lý, kỹ thuật, thương mại và trình phê duyệt triển khai POC/MVP.`
+        ],
+        dmpLink: `Tương ứng Bước 2–3 Quy trình DMP (3 ngày): Khai báo & duyệt SP các cấp trên hệ thống DMP; gửi thông tin cho VNPT-VinaPhone.`
+      },
+      {
+        step: 3,
+        title: `Bước 3: Thẩm định & Hoàn thiện điều kiện triển khai`,
+        lead: `N4 chủ trì hồ sơ · N5 chủ trì cấu hình DMP/MBG & UAT`,
+        coord: `Phối hợp VNPT-IT (Ban ĐTSK), VNPT-NET, đối tác kỹ thuật`,
+        summary: `Hoàn thiện hợp đồng, thủ tục pháp lý/giấy phép chuyên ngành (N5), tích hợp kỹ thuật API/kho e-code, kiểm thử trừ cước và đối soát thử nghiệm.`,
+        deliverables: [
+          `N5 cấu hình kịch bản trên DMP/MBG, khai báo hệ thống thành phần doanh thu & báo cáo tập trung IT (2 ngày).`,
+          `Tích hợp hệ thống cung cấp SP đối tác (2–7 ngày) và test bộ tham số trừ cước linh hoạt trên VasCloud (2 ngày).`,
+          `Test UAT kịch bản SMS 1376 (DK/DM/DKP/DMP/DKD/DKM, MK, HUY), kiểm tra đối soát thử nghiệm với ĐTSK (3–5 ngày).`,
+          `Áp dụng cơ chế nhắc việc tự động trước tối thiểu 02 giờ theo VB 3776/VNPT-CLSP.`
+        ],
+        dmpLink: `Tương ứng Bước 4–11 Quy trình DMP (Phụ lục 01 TTr 641): Đảm bảo tổng thời gian triển khai rút ngắn >= 50% so với trước.`
+      },
+      {
+        step: 4,
+        title: `Bước 4: Bàn giao & Triển khai bán hàng`,
+        lead: `Nhóm Kênh (N1 Online / N2 Tổng đài / N3 Đối tác)`,
+        coord: `N4 bàn giao hồ sơ SP · N5 thông báo khai trương & theo dõi KPI`,
+        summary: `N4 bàn giao đầy đủ hồ sơ thương mại, tài liệu sản phẩm và kịch bản cho nhóm kênh được chọn; nhóm kênh lập kế hoạch bán, nhận chỉ tiêu doanh thu và thời hạn triển khai.`,
+        deliverables: [
+          `N5 gửi thông báo chính thức khai trương SP cho VNPT T/TP, VNPT-VinaPhone và VNPT-IT để đối soát chính thức (2 ngày).`,
+          `N1 thiết kế landing page, Zalo OA/Mini App, truyền thông CSSS/CDP/SMS Broadcast và Big Promotion.`,
+          `N2 tổ chức bán qua Call Center/telesales; N3 triển khai qua Tỉnh/TP, Ví/NH, Pack360, chuỗi bán lẻ.`,
+          `Không giao trùng chỉ tiêu DT: ghi nhận DT SP mới cho N4, DT kênh cho nhóm kênh bán.`
+        ],
+        dmpLink: `Tương ứng Bước 12–13 Quy trình DMP: Công bố khai trương SPDV trên dimarket.vn & kiểm tra đối soát chính thức.`
+      },
+      {
+        step: 5,
+        title: `Bước 5: Đánh giá hiệu quả & Tối ưu vòng đời`,
+        lead: `N4 phối hợp cùng Nhóm Kênh (N1/N2/N3)`,
+        coord: `N5 tổng hợp báo cáo BSC/KPI & cảnh báo rủi ro`,
+        summary: `Theo dõi hàng ngày/tuần doanh thu, sản lượng, tỷ lệ chuyển đổi, tỷ lệ gia hạn/mua lại và phản hồi khách hàng để quyết định mở rộng, điều chỉnh gói cước hoặc dừng sản phẩm.`,
+        deliverables: [
+          `So sánh hiệu quả thực tế với Business Case (giá vốn, biên lợi nhuận, chi phí đối tác).`,
+          `Điều chỉnh chính sách miễn phí ngày đầu, chu kỳ ngày/tháng hoặc chuyển từ TKC sang Hybrid nếu cần.`,
+          `Định kỳ tổng kết báo cáo Tập đoàn theo chu kỳ thí điểm 24 tháng (TTr 641 & VB 3776).`
+        ],
+        dmpLink: `Vận hành liên tục hàng tháng cùng Ban ĐTSK (VNPT-IT) đối soát chính thức & VNPT-VNP đánh giá trải nghiệm người dùng.`
+      }
+    ];
+
+    const RACI_DATA = [
+      { type: `cat`, id: `1`, title: `1. Phát triển sản phẩm, mô hình kinh doanh B2C mới` },
+      { cat: `1`, task: `Nghiên cứu thị trường, tìm nguồn SP số mới, nhà cung cấp`, n1: `C`, n2: `C`, n3: `C`, n4: `A,R`, n5: `` },
+      { cat: `1`, task: `Phương án kinh doanh: giá vốn, giá bán, biên, chia sẻ doanh thu`, n1: `C`, n2: `C`, n3: `C`, n4: `A,R`, n5: `C` },
+      { cat: `1`, task: `Thử nghiệm POC/MVP; hoàn thiện điều kiện kỹ thuật, pháp lý, thương mại`, n1: ``, n2: ``, n3: ``, n4: `A,R`, n5: `C` },
+      { cat: `1`, task: `Chọn kênh, bàn giao sản phẩm cho nhóm kênh`, n1: `R`, n2: `R`, n3: `R`, n4: `A,R`, n5: `I` },
+      { cat: `1`, task: `Theo dõi vòng đời; đề xuất điều chỉnh hoặc dừng sản phẩm mới`, n1: `C`, n2: `C`, n3: `C`, n4: `A,R`, n5: `I` },
+
+      { type: `cat`, id: `2`, title: `2. Kinh doanh trên kênh` },
+      { cat: `2`, task: `Kế hoạch bán, chỉ tiêu, doanh thu kênh của nhóm`, n1: `A,R`, n2: `A,R`, n3: `A,R`, n4: `C`, n5: `C` },
+      { cat: `2`, task: `Chính sách thương mại, hợp đồng, đối soát, thanh toán với đối tác nhóm`, n1: `A,R`, n2: `A,R`, n3: `A,R`, n4: `A,R`, n5: `C` },
+      { cat: `2`, task: `Bán online B2C: thẻ game, bảo hiểm, thiết bị, sản phẩm số`, n1: `A,R`, n2: `C`, n3: ``, n4: `C`, n5: `` },
+      { cat: `2`, task: `Kinh doanh kênh tổng đài; nền tảng tổng đài, đối tác Call Center`, n1: `R`, n2: `A,R`, n3: ``, n4: `C`, n5: `` },
+      { cat: `2`, task: `P2A Plus, OpenAPI; nguồn thẻ game, Game B2B`, n1: `I`, n2: `A,R`, n3: ``, n4: ``, n5: `` },
+      { cat: `2`, task: `Ví, ngân hàng, chuỗi, Tỉnh/TP, Pack360; CVM/CLM`, n1: ``, n2: ``, n3: `A,R`, n4: `C`, n5: `` },
+      { cat: `2`, task: `Data đa mạng; Mydata, Brandname, Topup, SME`, n1: ``, n2: ``, n3: `A,R`, n4: ``, n5: `C` },
+      { cat: `2`, task: `Giải pháp CNTT B2B/SME`, n1: `C`, n2: ``, n3: `A,R`, n4: ``, n5: `` },
+      { cat: `2`, task: `Dịch vụ dữ liệu B2B (VDS), khảo sát SSA`, n1: `A,R`, n2: `C`, n3: `C`, n4: ``, n5: `` },
+
+      { type: `cat`, id: `3`, title: `3. Dịch vụ hiện hữu, hệ thống dịch vụ VinaPhone chủ trì kinh doanh` },
+      { cat: `3`, task: `Google Play, Ứng, GreenNet, dịch vụ tiện ích`, n1: `C`, n2: ``, n3: ``, n4: ``, n5: `A,R` },
+      { cat: `3`, task: `Chính sách giá, gói cước, khuyến mại dịch vụ B2C`, n1: `C`, n2: ``, n3: ``, n4: ``, n5: `A,R` },
+      { cat: `3`, task: `Kinh doanh SMS Brandname, VCC/VSCC, Voice Brandname`, n1: ``, n2: `A,R`, n3: ``, n4: ``, n5: `C` },
+      { cat: `3`, task: `Hệ thống My data`, n1: ``, n2: ``, n3: `A,R`, n4: ``, n5: `` },
+      { cat: `3`, task: `Cấu hình, khai báo dịch vụ trên DMP/MBG; nghiệm thu UAT, test cước`, n1: `C`, n2: `C`, n3: `C`, n4: `C`, n5: `A,R` },
+      { cat: `3`, task: `Quản lý tài nguyên đầu số, domain`, n1: `C`, n2: `C`, n3: `C`, n4: `C`, n5: `A,R` },
+      { cat: `3`, task: `Thủ tục xin cấp giấy phép chuyên ngành`, n1: `C`, n2: `C`, n3: `C`, n4: `C`, n5: `A,R` },
+      { cat: `3`, task: `Quy trình, tổng hợp, cảnh báo rủi ro kinh doanh chung của Phòng`, n1: `R`, n2: `R`, n3: `R`, n4: `R`, n5: `A,R` },
+      { cat: `3`, task: `Quy trình, biểu mẫu thanh toán chung; làm việc với Kế toán`, n1: `R`, n2: `R`, n3: `R`, n4: `R`, n5: `A,R` },
+
+      { type: `cat`, id: `4`, title: `4. Truyền thông, dữ liệu` },
+      { cat: `4`, task: `Kế hoạch truyền thông tháng; CTKM tập trung (Big Promotion)`, n1: `A,R`, n2: `C`, n3: `C`, n4: `C`, n5: `C` },
+      { cat: `4`, task: `Phân tích dữ liệu, chấm điểm tệp, đo hiệu quả chiến dịch`, n1: `A,R`, n2: `C`, n3: `C`, n4: `C`, n5: `C` },
+      { cat: `4`, task: `Tuân thủ bảo vệ dữ liệu cá nhân trong chiến dịch`, n1: `A,R`, n2: `R`, n3: `R`, n4: `R`, n5: `R` },
+
+      { type: `cat`, id: `5`, title: `5. Kế hoạch, KPI, hỗ trợ điều hành` },
+      { cat: `5`, task: `Kế hoạch năm, quý; giao, theo dõi KPI các nhóm`, n1: `R`, n2: `R`, n3: `R`, n4: `R`, n5: `A,R` },
+      { cat: `5`, task: `Báo cáo SXKD định kỳ, đột xuất`, n1: `R`, n2: `R`, n3: `R`, n4: `R`, n5: `A,R` },
+      { cat: `5`, task: `Nghiên cứu thị trường, đối thủ cạnh tranh theo kênh, dịch vụ phụ trách`, n1: `A,R`, n2: `A,R`, n3: `A,R`, n4: `A,R`, n5: `A,R` },
+      { cat: `5`, task: `Báo cáo BSC/KPI của Phòng`, n1: `C`, n2: `C`, n3: `C`, n4: `C`, n5: `A,R` },
+      { cat: `5`, task: `Phổ biến chính sách chung, quy định pháp luật; lưu trữ hồ sơ, hợp đồng`, n1: `I`, n2: `I`, n3: `I`, n4: `I`, n5: `A,R` },
+      { cat: `5`, task: `Cập nhật danh mục quản lý chung (SP, khách hàng, cơ hội)`, n1: `R`, n2: `R`, n3: `R`, n4: `R`, n5: `A,R` }
+    ];
+
+    /* ======================================================================
+       3. CODE.GS SAMPLE FOR GOOGLE SHEETS (SHEET NAME: DoiTac_DMP)
+       ====================================================================== */
+    const GAS_SAMPLE_CODE = `// Google Apps Script Web App cho Sheet: DoiTac_DMP
+// Triển khai: Tiện ích mở rộng -> Apps Script -> Triển khai -> Ứng dụng web
+// Thực thi: Tôi | Quyền truy cập: Bất kỳ ai (Anyone)
+
+const SHEET_NAME = 'DoiTac_DMP';
+const HEADERS = [
+  'id', 'stt', 'csvStt', 'source', 'category', 'name', 'score',
+  'status', 'statusDetail', 'group641', 'integration', 'evalDetail',
+  'progress', 'desc', 'retail', 'wholesale', 'channels', 'general',
+  'link', 'address', 'contact', 'pm', 'updatedAt'
+];
+
+function getOrCreateSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#e0e0e0');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  const sheet = getOrCreateSheet();
+  const values = sheet.getDataRange().getValues();
+  if (values.length <= 1) {
+    return jsonResponse({ status: 'ok', partners: [], updatedAt: new Date().toISOString() });
+  }
+  const cols = values[0];
+  const partners = [];
+  for (let i = 1; i < values.length; i++) {
+    const row = values[i];
+    if (!row[0] && !row[5]) continue;
+    const obj = {};
+    for (let c = 0; c < cols.length; c++) {
+      obj[cols[c]] = row[c] !== undefined ? String(row[c]) : '';
+    }
+    obj.stt = Number(obj.stt) || i;
+    partners.push(obj);
+  }
+  return jsonResponse({ status: 'ok', count: partners.length, partners: partners, updatedAt: new Date().toISOString() });
+}
+
+function doPost(e) {
+  // Dùng lock để tránh ghi đè xung đột khi nhiều thành viên Nhóm 4/5 thao tác cùng lúc
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const body = JSON.parse(e.postData.contents || '{}');
+    const action = body.action || 'replaceAll';
+    const sheet = getOrCreateSheet();
+
+    if (action === 'replaceAll' && Array.isArray(body.partners)) {
+      sheet.clearContents();
+      sheet.appendRow(HEADERS);
+      sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#e0e0e0');
+      const rows = body.partners.map(function(p, idx) {
+        return HEADERS.map(function(h) {
+          if (h === 'stt') return p.stt || (idx + 1);
+          if (h === 'updatedAt') return new Date().toISOString();
+          return p[h] !== undefined ? p[h] : '';
+        });
+      });
+      if (rows.length > 0) {
+        sheet.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
+      }
+      return jsonResponse({ status: 'ok', action: 'replaceAll', count: rows.length, updatedAt: new Date().toISOString() });
+    }
+
+    if (action === 'upsert' && body.partner) {
+      const p = body.partner;
+      const data = sheet.getDataRange().getValues();
+      let foundRow = -1;
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][0]) === String(p.id)) {
+          foundRow = i + 1;
+          break;
+        }
+      }
+      const rowData = HEADERS.map(function(h) {
+        if (h === 'updatedAt') return new Date().toISOString();
+        return p[h] !== undefined ? p[h] : '';
+      });
+      if (foundRow > 0) {
+        sheet.getRange(foundRow, 1, 1, HEADERS.length).setValues([rowData]);
+      } else {
+        sheet.appendRow(rowData);
+      }
+      return jsonResponse({ status: 'ok', action: 'upsert', id: p.id, updatedAt: new Date().toISOString() });
+    }
+
+    if (action === 'delete' && body.id) {
+      const data = sheet.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][0]) === String(body.id)) {
+          sheet.deleteRow(i + 1);
+          break;
+        }
+      }
+      return jsonResponse({ status: 'ok', action: 'delete', id: body.id, updatedAt: new Date().toISOString() });
+    }
+
+    return jsonResponse({ status: 'error', message: 'Action không hợp lệ' });
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function jsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    /* ======================================================================
+       4. APPLICATION STATE
+       ====================================================================== */
+    let appState = {
+      partners: JSON.parse(JSON.stringify(INITIAL_PARTNERS)),
+      gasUrl: ``,
+      autoRefreshEnabled: false,
+      autoRefreshIntervalSec: 30,
+      lastSyncTime: ``,
+      selectedPartnerId: `p-19`
+    };
+
+    let currentStatusFilter = `ALL`;
+    let currentCategoryFilter = `ALL`;
+    let currentSearchQuery = ``;
+    let editingPartnerId = null;
+    let roadmapChartInstance = null;
+    let roadmapChartMode = `revenue`;
+    let autoRefreshTimer = null;
+    let autoRefreshSecondsLeft = 30;
+
+    /* ======================================================================
+       5. INITIALIZATION & STATE PERSISTENCE
+       ====================================================================== */
+    document.addEventListener('DOMContentLoaded', async function() {
+      const gasCodeEl = document.getElementById('gas-code-sample');
+      if (gasCodeEl) gasCodeEl.textContent = GAS_SAMPLE_CODE;
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.partners) && saved.partners.length > 0) {
+            appState.partners = saved.partners;
+            appState.gasUrl = saved.gasUrl || ``;
+            appState.autoRefreshEnabled = Boolean(saved.autoRefreshEnabled);
+            appState.autoRefreshIntervalSec = Number(saved.autoRefreshIntervalSec) === 60 ? 60 : 30;
+            appState.lastSyncTime = saved.lastSyncTime || ``;
+            appState.selectedPartnerId = saved.selectedPartnerId || appState.partners[0].id;
+          }
+        }
+      } catch (err) {
+        // Fallback smoothly to initial state
+      }
+
+      const gasInput = document.getElementById('gas-url-input');
+      if (gasInput) gasInput.value = appState.gasUrl;
+
+      const intervalSelect = document.getElementById('auto-refresh-interval');
+      if (intervalSelect) intervalSelect.value = String(appState.autoRefreshIntervalSec);
+
+      populateCategoryFilter();
+      populateInvitationPartnerSelect();
+      renderAllPartnerViews();
+      selectProcessStep(1);
+      renderRaciTable();
+      renderInvitationLetter();
+      initRoadmapChart();
+      updateSyncIndicators();
+      setupAutoRefreshUI();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Ignore persistence errors silently
+      }
+    }
+
+    /* ======================================================================
+       6. PARTNER TABLE, FILTERS, DETAIL INSPECTOR & CRUD
+       ====================================================================== */
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function getStatusTagClass(status) {
+      if (status === `Xanh`) return `tag-green`;
+      if (status === `Vàng`) return `tag-yellow`;
+      return `tag-red`;
+    }
+
+    function getStatusDotClass(status) {
+      if (status === `Xanh`) return `dot-green`;
+      if (status === `Vàng`) return `dot-yellow`;
+      return `dot-red`;
+    }
+
+    function populateCategoryFilter() {
+      const sel = document.getElementById('category-filter');
+      if (!sel) return;
+      const currentVal = sel.value || `ALL`;
+      const cats = Array.from(new Set(appState.partners.map(p => (p.category || ``).trim()).filter(Boolean)));
+      sel.innerHTML = `<option value="ALL">Tất cả lĩnh vực (${cats.length})</option>` +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join(``);
+      if (cats.includes(currentVal)) sel.value = currentVal;
+    }
+
+    function populateInvitationPartnerSelect() {
+      const sel = document.getElementById('inv-partner-select');
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">-- Nhập thủ công / Tùy chỉnh --</option>` +
+        appState.partners.map(p => `<option value="${escapeHtml(p.id)}">[${escapeHtml(p.status)}] ${escapeHtml(p.name)} — ${escapeHtml(p.category)}</option>`).join(``);
+      if (cur) sel.value = cur;
+    }
+
+    function setStatusFilter(status) {
+      currentStatusFilter = status;
+      const pills = [`ALL`, `Xanh`, `Vàng`, `Đỏ`];
+      pills.forEach(p => {
+        const el = document.getElementById(`filter-pill-${p}`);
+        if (el) el.classList.toggle(`is-active`, p === status);
+      });
+      renderPartnerTable();
+    }
+
+    function applyFilters() {
+      const catEl = document.getElementById('category-filter');
+      const searchEl = document.getElementById('partner-search');
+      currentCategoryFilter = catEl ? catEl.value : `ALL`;
+      currentSearchQuery = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+      renderPartnerTable();
+    }
+
+    function getFilteredPartners() {
+      return appState.partners.filter(p => {
+        if (currentStatusFilter !== `ALL` && p.status !== currentStatusFilter) return false;
+        if (currentCategoryFilter !== `ALL` && (p.category || ``).trim() !== currentCategoryFilter) return false;
+        if (currentSearchQuery) {
+          const haystack = `${p.name} ${p.category} ${p.group641} ${p.integration} ${p.progress} ${p.contact} ${p.evalDetail} ${p.csvStt}`.toLowerCase();
+          if (!haystack.includes(currentSearchQuery)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateKpisAndCounts() {
+      const total = appState.partners.length;
+      const xanh = appState.partners.filter(p => p.status === `Xanh`).length;
+      const vang = appState.partners.filter(p => p.status === `Vàng`).length;
+      const doCount = appState.partners.filter(p => p.status === `Đỏ`).length;
+
+      const map = {
+        'kpi-total': total,
+        'kpi-green': xanh,
+        'kpi-yellow': vang,
+        'kpi-red': doCount,
+        'cnt-all': total,
+        'cnt-xanh': xanh,
+        'cnt-vang': vang,
+        'cnt-do': doCount
+      };
+      Object.keys(map).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(map[id]);
+      });
+    }
+
+    function renderAllPartnerViews() {
+      updateKpisAndCounts();
+      renderPartnerTable();
+      renderDetailInspector();
+    }
+
+    function renderPartnerTable() {
+      const tbody = document.getElementById('partner-table-body');
+      const countEl = document.getElementById('table-showing-count');
+      if (!tbody) return;
+
+      const list = getFilteredPartners();
+      if (countEl) {
+        countEl.textContent = `Đang hiển thị ${list.length} / ${appState.partners.length} đối tác`;
+      }
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 24px; color: var(--on-surface-variant);">Không tìm thấy đối tác phù hợp bộ lọc hiện tại. Hãy thử đổi trạng thái hoặc từ khóa tìm kiếm.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((p, idx) => {
+        const isSelected = p.id === appState.selectedPartnerId;
+        const tagCls = getStatusTagClass(p.status);
+        const dotCls = getStatusDotClass(p.status);
+        return `<tr class="${isSelected ? `is-selected` : ``}" onclick="selectPartner('${escapeHtml(p.id)}')">
+          <td class="num-col">${p.stt || (idx + 1)}</td>
+          <td title="${escapeHtml(p.name)}"><strong>${escapeHtml(p.name)}</strong></td>
+          <td title="${escapeHtml(p.category)}">${escapeHtml(p.category)}</td>
+          <td class="num-col"><strong>${escapeHtml(p.score || `—`)}</strong></td>
+          <td><span class="tag ${tagCls}"><span class="dot ${dotCls}"></span>${escapeHtml(p.status)}</span></td>
+          <td title="${escapeHtml(p.group641)}">${escapeHtml(p.group641 || `—`)}</td>
+          <td title="${escapeHtml(p.progress)}">${escapeHtml(p.progress || `—`)}</td>
+          <td onclick="event.stopPropagation()">
+            <div class="row-actions">
+              <button type="button" class="icon-action-btn" title="Sửa đối tác" onclick="openPartnerModal('${escapeHtml(p.id)}')">Sửa</button>
+              <button type="button" class="icon-action-btn is-del" title="Xóa đối tác" onclick="handleDeletePartner(this, '${escapeHtml(p.id)}')">Xóa</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join(``);
+    }
+
+    function selectPartner(id) {
+      appState.selectedPartnerId = id;
+      renderPartnerTable();
+      renderDetailInspector();
+      persistState();
+    }
+
+    function renderDetailInspector() {
+      const p = appState.partners.find(item => item.id === appState.selectedPartnerId) || appState.partners[0];
+      if (!p) return;
+      appState.selectedPartnerId = p.id;
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val || `—`;
+      };
+
+      setTxt('det-source-tag', `Hồ sơ #${p.stt} · ${p.csvStt || `Mới`} · ${p.source || `DMP`}`);
+      setTxt('det-name', p.name);
+      setTxt('det-cat-score', `${p.category} · Điểm phù hợp: ${p.score || `Chưa chấm`}`);
+      setTxt('det-group', p.group641);
+      setTxt('det-retail', p.retail);
+      setTxt('det-wholesale', p.wholesale);
+      setTxt('det-integration', p.integration);
+      setTxt('det-eval-detail', p.evalDetail);
+      setTxt('det-desc', p.desc);
+      setTxt('det-general', `${p.general || `—`} | Kênh bán: ${p.channels || `—`}`);
+      setTxt('det-contact', `Liên hệ: ${p.contact || `—`} | Địa chỉ: ${p.address || `—`} | Web/App: ${p.link || `—`} | PM: ${p.pm || `Chưa gán`}`);
+
+      const tag = document.getElementById('det-status-tag');
+      if (tag) {
+        tag.className = `tag ${getStatusTagClass(p.status)}`;
+        tag.textContent = p.statusDetail || p.status;
+      }
+
+      const qStatus = document.getElementById('quick-status-select');
+      const qProg = document.getElementById('quick-progress-input');
+      const qPm = document.getElementById('quick-pm-input');
+      const qMsg = document.getElementById('quick-save-msg');
+      if (qStatus) qStatus.value = p.status;
+      if (qProg) qProg.value = p.progress || ``;
+      if (qPm) qPm.value = p.pm || ``;
+      if (qMsg) qMsg.textContent = ``;
+    }
+
+    async function saveQuickProgress() {
+      const p = appState.partners.find(item => item.id === appState.selectedPartnerId);
+      if (!p) return;
+      const qStatus = document.getElementById('quick-status-select');
+      const qProg = document.getElementById('quick-progress-input');
+      const qPm = document.getElementById('quick-pm-input');
+      const qMsg = document.getElementById('quick-save-msg');
+
+      const newStatus = qStatus ? qStatus.value : p.status;
+      if (newStatus !== p.status) {
+        p.status = newStatus;
+        if (newStatus === `Xanh`) p.statusDetail = `Xanh · Tiềm năng`;
+        else if (newStatus === `Vàng`) p.statusDetail = `Vàng · Đã liên hệ / Cần thẩm định`;
+        else p.statusDetail = `Đỏ · Không tiềm năng DMP B2C`;
+      }
+      p.progress = qProg ? qProg.value.trim() : p.progress;
+      p.pm = qPm ? qPm.value.trim() : p.pm;
+
+      await persistState();
+      renderAllPartnerViews();
+      if (qMsg) qMsg.textContent = `Đã lưu cập nhật tiến trình lúc ${formatNowTime()}.`;
+
+      // Auto-POST to Google Sheets when connected
+      await autoPostSingleAction('upsert', { partner: p });
+    }
+
+    function openSelectedForEdit() {
+      if (appState.selectedPartnerId) {
+        openPartnerModal(appState.selectedPartnerId);
+      }
+    }
+
+    function openPartnerModal(id) {
+      editingPartnerId = id;
+      const modal = document.getElementById('partner-modal');
+      const title = document.getElementById('modal-title');
+      const err = document.getElementById('modal-error-msg');
+      if (err) err.textContent = ``;
+
+      const p = id ? appState.partners.find(item => item.id === id) : null;
+      if (title) title.textContent = p ? `Chỉnh sửa đối tác: ${p.name}` : `Thêm đối tác mới vào danh mục DMP`;
+
+      const setVal = (elId, val) => {
+        const el = document.getElementById(elId);
+        if (el) el.value = val || ``;
+      };
+
+      setVal('m-name', p ? p.name : ``);
+      setVal('m-category', p ? p.category : ``);
+      setVal('m-status', p ? p.status : `Xanh`);
+      setVal('m-status-detail', p ? p.statusDetail : `Xanh · Tiềm năng`);
+      setVal('m-score', p ? p.score : `8.5/10`);
+      setVal('m-group641', p ? p.group641 : `E-Voucher, AI (Digital Goods)`);
+      setVal('m-integration', p ? p.integration : ``);
+      setVal('m-retail', p ? p.retail : ``);
+      setVal('m-wholesale', p ? p.wholesale : ``);
+      setVal('m-eval', p ? p.evalDetail : ``);
+      setVal('m-progress', p ? p.progress : ``);
+      setVal('m-desc', p ? p.desc : ``);
+      setVal('m-channels', p ? p.channels : ``);
+      setVal('m-general', p ? p.general : ``);
+      setVal('m-link', p ? p.link : ``);
+      setVal('m-address', p ? p.address : ``);
+      setVal('m-contact', p ? p.contact : ``);
+      setVal('m-pm', p ? p.pm : ``);
+
+      if (modal) modal.classList.add(`is-open`);
+    }
+
+    function closePartnerModal() {
+      const modal = document.getElementById('partner-modal');
+      if (modal) modal.classList.remove(`is-open`);
+      editingPartnerId = null;
+    }
+
+    async function savePartnerFromModal() {
+      const getVal = id => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : ``;
+      };
+      const name = getVal('m-name');
+      const category = getVal('m-category');
+      const err = document.getElementById('modal-error-msg');
+
+      if (!name || !category) {
+        if (err) err.textContent = `Vui lòng nhập đầy đủ Tên SPDV/Đối tác và Lĩnh vực.`;
+        return;
+      }
+
+      const status = getVal('m-status') || `Xanh`;
+      const defaultDetail = status === `Xanh` ? `Xanh · Tiềm năng` : (status === `Vàng` ? `Vàng · Đã liên hệ` : `Đỏ · Không tiềm năng DMP B2C`);
+      const payload = {
+        name: name,
+        category: category,
+        status: status,
+        statusDetail: getVal('m-status-detail') || defaultDetail,
+        score: getVal('m-score') || `—`,
+        group641: getVal('m-group641'),
+        integration: getVal('m-integration'),
+        retail: getVal('m-retail'),
+        wholesale: getVal('m-wholesale'),
+        evalDetail: getVal('m-eval'),
+        progress: getVal('m-progress'),
+        desc: getVal('m-desc'),
+        channels: getVal('m-channels'),
+        general: getVal('m-general'),
+        link: getVal('m-link'),
+        address: getVal('m-address'),
+        contact: getVal('m-contact'),
+        pm: getVal('m-pm')
+      };
+
+      let targetObj = null;
+      if (editingPartnerId) {
+        const idx = appState.partners.findIndex(item => item.id === editingPartnerId);
+        if (idx !== -1) {
+          appState.partners[idx] = Object.assign({}, appState.partners[idx], payload);
+          targetObj = appState.partners[idx];
+          appState.selectedPartnerId = targetObj.id;
+        }
+      } else {
+        const nextStt = appState.partners.reduce((mx, item) => Math.max(mx, Number(item.stt) || 0), 0) + 1;
+        targetObj = Object.assign({
+          id: `p-${Date.now()}`,
+          stt: nextStt,
+          csvStt: `Mới #${nextStt}`,
+          source: `Nhập trực tiếp trên Cổng DMP`
+        }, payload);
+        appState.partners.unshift(targetObj);
+        appState.selectedPartnerId = targetObj.id;
+      }
+
+      closePartnerModal();
+      populateCategoryFilter();
+      populateInvitationPartnerSelect();
+      renderAllPartnerViews();
+      await persistState();
+
+      if (targetObj) {
+        await autoPostSingleAction('upsert', { partner: targetObj });
+      }
+    }
+
+    async function handleDeletePartner(btn, id) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Xác nhận?`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Xóa`;
+          }
+        }, 3500);
+        return;
+      }
+
+      appState.partners = appState.partners.filter(item => item.id !== id);
+      if (appState.selectedPartnerId === id) {
+        appState.selectedPartnerId = appState.partners.length ? appState.partners[0].id : null;
+      }
+
+      populateCategoryFilter();
+      populateInvitationPartnerSelect();
+      renderAllPartnerViews();
+      await persistState();
+      await autoPostSingleAction('delete', { id: id });
+    }
+
+    async function handleResetDefaults(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Nhấn lại để khôi phục 32 đối tác gốc`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Khôi phục gốc (32)`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Khôi phục gốc (32)`;
+      appState.partners = JSON.parse(JSON.stringify(INITIAL_PARTNERS));
+      appState.selectedPartnerId = appState.partners[0].id;
+      populateCategoryFilter();
+      populateInvitationPartnerSelect();
+      renderAllPartnerViews();
+      await persistState();
+      setSyncStatus(`Đã khôi phục toàn bộ danh mục 32 đối tác gốc trong phiên làm việc.`, `is-positive`);
+    }
+
+    function exportPartnersCsv() {
+      const headers = [`STT`, `Nguồn`, `Lĩnh vực`, `Tên SPDV`, `Điểm DMP`, `Trạng thái`, `Nhóm SP (TTr 641)`, `Mô hình tích hợp`, `Hiện trạng trao đổi`, `Giá bán lẻ`, `Giá bán buôn`, `Website/App`, `Liên hệ`, `PM`];
+      const csvCell = v => `"${String(v || ``).replace(/"/g, `""`)}"`;
+      const rows = appState.partners.map(p => [
+        p.stt, p.csvStt, p.category, p.name, p.score, p.statusDetail || p.status,
+        p.group641, p.integration, p.progress, p.retail, p.wholesale, p.link, p.contact, p.pm
+      ].map(csvCell).join(`,`));
+      const bom = `\uFEFF`;
+      const csvContent = bom + headers.map(csvCell).join(`,`) + `\n` + rows.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: 'DoiTac_DMP_32.csv'
+        });
+      }
+      setSyncStatus(`Đã xuất file DoiTac_DMP_32.csv (${appState.partners.length} đối tác).`, `is-positive`);
+    }
+
+    /* ======================================================================
+       7. GOOGLE SHEETS 2-WAY SYNC (GET / POST / AUTO-REFRESH)
+       ====================================================================== */
+    function formatNowTime() {
+      const d = new Date();
+      return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function setSyncStatus(msg, toneClass) {
+      const strip = document.getElementById('sync-status-strip');
+      const text = document.getElementById('sync-status-text');
+      const ts = document.getElementById('sync-timestamp');
+      if (text) text.textContent = msg;
+      if (ts && appState.lastSyncTime) ts.textContent = `Đồng bộ gần nhất: ${appState.lastSyncTime}`;
+      if (strip) {
+        strip.className = `notify-strip ${toneClass || ``}`;
+      }
+      updateSyncIndicators();
+    }
+
+    function updateSyncIndicators() {
+      const badge = document.getElementById('sync-badge-header');
+      if (!badge) return;
+      if (appState.gasUrl) {
+        badge.className = `tag tag-green`;
+        badge.textContent = appState.autoRefreshEnabled ? `Google Sheets · Auto ${appState.autoRefreshIntervalSec}s` : `Google Sheets · Sẵn sàng`;
+      } else {
+        badge.className = `tag tag-gray`;
+        badge.textContent = `Lưu cục bộ (chưa gắn URL Sheet)`;
+      }
+    }
+
+    function saveGasUrl(val) {
+      appState.gasUrl = String(val || ``).trim();
+      persistState();
+      updateSyncIndicators();
+      if (appState.gasUrl) {
+        setSyncStatus(`Đã lưu URL Web App Google Sheets. Bạn có thể bấm "Tải mới (GET)" hoặc "Đẩy toàn bộ (POST)".`, `is-positive`);
+      } else {
+        setSyncStatus(`Đã xóa URL Web App. Dữ liệu đang được lưu cục bộ trong phiên làm việc.`, ``);
+      }
+    }
+
+    function toggleGasGuide() {
+      const panel = document.getElementById('gas-guide-panel');
+      const txt = document.getElementById('gas-guide-toggle-text');
+      if (!panel) return;
+      const isHidden = panel.style.display === `none`;
+      panel.style.display = isHidden ? `block` : `none`;
+      if (txt) txt.textContent = isHidden ? `Ẩn hướng dẫn & mã Code.gs` : `Xem hướng dẫn & mã Code.gs mẫu`;
+    }
+
+    async function copyGasCode(btn) {
+      try {
+        await navigator.clipboard.writeText(GAS_SAMPLE_CODE);
+        const old = btn.textContent;
+        btn.textContent = `Đã sao chép Code.gs`;
+        setTimeout(() => { btn.textContent = old; }, 2200);
+      } catch (err) {
+        setSyncStatus(`Không thể tự động truy cập clipboard; hãy bôi đen và sao chép trong khung mã bên dưới.`, `is-warning`);
+      }
+    }
+
+    async function syncFromGoogleSheets(isAuto) {
+      const url = (appState.gasUrl || ``).trim();
+      if (!url) {
+        if (!isAuto) setSyncStatus(`Chưa có URL Web App Google Apps Script. Hãy dán URL /exec vào ô cấu hình trước khi tải GET.`, `is-warning`);
+        return;
+      }
+
+      const btn = document.getElementById('btn-sync-get');
+      if (btn && !isAuto) btn.disabled = true;
+
+      try {
+        setSyncStatus(isAuto ? `Auto-refresh đang kéo dữ liệu mới nhất từ sheet DoiTac_DMP (GET)...` : `Đang tải dữ liệu từ Google Sheets DoiTac_DMP (GET)...`, ``);
+        const sep = url.includes(`?`) ? `&` : `?`;
+        const resp = await fetch(`${url}${sep}t=${Date.now()}`, { method: `GET` });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+
+        if (data && Array.isArray(data.partners)) {
+          if (data.partners.length === 0) {
+            setSyncStatus(`Sheet DoiTac_DMP hiện đang trống (0 dòng). Web giữ nguyên ${appState.partners.length} đối tác cục bộ và KHÔNG ghi đè ngược lên Sheet.`, `is-warning`);
+          } else {
+            appState.partners = data.partners.map((p, idx) => Object.assign({
+              id: p.id || `p-gs-${idx + 1}`,
+              stt: Number(p.stt) || (idx + 1),
+              status: p.status || `Xanh`
+            }, p));
+            if (!appState.partners.some(item => item.id === appState.selectedPartnerId)) {
+              appState.selectedPartnerId = appState.partners[0].id;
+            }
+            appState.lastSyncTime = formatNowTime();
+            populateCategoryFilter();
+            populateInvitationPartnerSelect();
+            renderAllPartnerViews();
+            await persistState();
+            setSyncStatus(`Đã tải (GET) thành công ${appState.partners.length} đối tác từ Google Sheets DoiTac_DMP (chỉ đọc về web, không ghi đè Sheet).`, `is-positive`);
+          }
+        } else {
+          throw new Error(`Định dạng JSON trả về chưa đúng chuẩn doGet()`);
+        }
+      } catch (err) {
+        setSyncStatus(`Lỗi GET từ Google Sheets: ${err.message}. Kiểm tra quyền "Bất kỳ ai" của Web App hoặc CSP môi trường.`, `is-error`);
+      } finally {
+        if (btn && !isAuto) btn.disabled = false;
+      }
+    }
+
+    async function handlePushAllConfirm(btn) {
+      const url = (appState.gasUrl || ``).trim();
+      if (!url) {
+        setSyncStatus(`Chưa có URL Web App Google Apps Script. Không thể đẩy POST lên Google Sheets.`, `is-warning`);
+        return;
+      }
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Xác nhận ghi đè ${appState.partners.length} dòng lên Sheet?`;
+        setSyncStatus(`Cảnh báo: Bấm lại nút màu xanh để xác nhận ghi đè toàn bộ ${appState.partners.length} đối tác lên sheet DoiTac_DMP.`, `is-warning`);
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Đẩy toàn bộ lên Google Sheets (POST)`;
+          }
+        }, 5000);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.textContent = `Đang đẩy POST...`;
+      btn.disabled = true;
+
+      try {
+        const resp = await fetch(url, {
+          method: `POST`,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: `replaceAll`, partners: appState.partners })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const resData = await resp.json();
+        if (resData && resData.status === `ok`) {
+          appState.lastSyncTime = formatNowTime();
+          await persistState();
+          setSyncStatus(`Đã đẩy toàn bộ (POST) ${appState.partners.length} đối tác lên sheet DoiTac_DMP thành công.`, `is-positive`);
+        } else {
+          throw new Error((resData && resData.message) || `Phản hồi lỗi từ Code.gs`);
+        }
+      } catch (err) {
+        setSyncStatus(`Lỗi POST toàn bộ lên Google Sheets: ${err.message}.`, `is-error`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = `Đẩy toàn bộ lên Google Sheets (POST)`;
+      }
+    }
+
+    async function autoPostSingleAction(action, extraPayload) {
+      const url = (appState.gasUrl || ``).trim();
+      if (!url) return;
+      try {
+        const body = Object.assign({ action: action }, extraPayload);
+        const resp = await fetch(url, {
+          method: `POST`,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        if (data && data.status === `ok`) {
+          appState.lastSyncTime = formatNowTime();
+          await persistState();
+          setSyncStatus(`Tự động POST (${action}) lên sheet DoiTac_DMP thành công lúc ${appState.lastSyncTime}.`, `is-positive`);
+        }
+      } catch (err) {
+        setSyncStatus(`Đã lưu cục bộ, nhưng tự động POST (${action}) lên Google Sheets gặp lỗi: ${err.message}.`, `is-warning`);
+      }
+    }
+
+    function toggleAutoRefresh() {
+      appState.autoRefreshEnabled = !appState.autoRefreshEnabled;
+      persistState();
+      setupAutoRefreshUI();
+    }
+
+    function changeAutoRefreshInterval(secVal) {
+      appState.autoRefreshIntervalSec = Number(secVal) === 60 ? 60 : 30;
+      autoRefreshSecondsLeft = appState.autoRefreshIntervalSec;
+      persistState();
+      setupAutoRefreshUI();
+    }
+
+    function setupAutoRefreshUI() {
+      const btn = document.getElementById('btn-auto-refresh');
+      const label = document.getElementById('auto-refresh-label');
+      const countdownEl = document.getElementById('auto-refresh-countdown');
+
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+      }
+
+      if (btn) btn.setAttribute(`aria-pressed`, String(appState.autoRefreshEnabled));
+      if (label) {
+        label.textContent = appState.autoRefreshEnabled
+          ? `Tự động làm mới (Auto-refresh): BẬT`
+          : `Tự động làm mới (Auto-refresh): TẮT`;
+      }
+      updateSyncIndicators();
+
+      if (!appState.autoRefreshEnabled) {
+        if (countdownEl) countdownEl.textContent = `Chế độ thủ công · Tự động POST khi Thêm/Sửa/Xóa nếu đã gắn URL`;
+        return;
+      }
+
+      autoRefreshSecondsLeft = appState.autoRefreshIntervalSec;
+      if (countdownEl) countdownEl.textContent = `Tự động kéo GET sau ${autoRefreshSecondsLeft}s...`;
+
+      autoRefreshTimer = setInterval(() => {
+        autoRefreshSecondsLeft -= 1;
+        if (autoRefreshSecondsLeft <= 0) {
+          autoRefreshSecondsLeft = appState.autoRefreshIntervalSec;
+          syncFromGoogleSheets(true);
+        }
+        if (countdownEl) {
+          countdownEl.textContent = `Tự động kéo GET sau ${autoRefreshSecondsLeft}s (Chu kỳ ${appState.autoRefreshIntervalSec}s)`;
+        }
+      }, 1000);
+    }
+
+    /* ======================================================================
+       8. 5-STEP PROCESS & RACI RENDERERS
+       ====================================================================== */
+    function selectProcessStep(stepNum) {
+      for (let i = 1; i <= 5; i++) {
+        const b = document.getElementById(`step-btn-${i}`);
+        if (b) b.classList.toggle(`is-active`, i === stepNum);
+      }
+      const box = document.getElementById('step-detail-box');
+      const data = PROCESS_STEPS.find(s => s.step === stepNum);
+      if (!box || !data) return;
+
+      box.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <h3 class="subhead" style="margin:0;">${escapeHtml(data.title)}</h3>
+          <span class="tag tag-blue">Chủ trì: ${escapeHtml(data.lead)}</span>
+        </div>
+        <p style="margin:0 0 8px 0;"><strong>Phối hợp:</strong> ${escapeHtml(data.coord)} — ${escapeHtml(data.summary)}</p>
+        <ul style="margin:0 0 10px 0; padding-left:1.2rem; font-size:var(--small-size);">
+          ${data.deliverables.map(d => `<li>${escapeHtml(d)}</li>`).join(``)}
+        </ul>
+        <div class="notify-strip is-positive">
+          <span><strong>Ánh xạ Quy trình rút gọn DMP (VB 3776 / TTr 641):</strong> ${escapeHtml(data.dmpLink)}</span>
+        </div>
+      `;
+    }
+
+    function renderRaciBadge(code) {
+      if (!code) return `<span style="color: var(--outline);">—</span>`;
+      if (code === `A,R`) return `<span class="raci-badge raci-ar">A,R</span>`;
+      if (code === `R`) return `<span class="raci-badge raci-r">R</span>`;
+      if (code === `C`) return `<span class="raci-badge raci-c">C</span>`;
+      return `<span class="raci-badge raci-i">${escapeHtml(code)}</span>`;
+    }
+
+    function renderRaciTable() {
+      const tbody = document.getElementById('raci-table-body');
+      const domFilter = document.getElementById('raci-domain-filter');
+      const grpFilter = document.getElementById('raci-group-filter');
+      if (!tbody) return;
+
+      const domVal = domFilter ? domFilter.value : `ALL`;
+      const grpVal = grpFilter ? grpFilter.value : `ALL`;
+
+      const htmlRows = [];
+      let activeCatVisible = false;
+
+      RACI_DATA.forEach(row => {
+        if (row.type === `cat`) {
+          if (domVal !== `ALL` && row.id !== domVal) {
+            activeCatVisible = false;
+            return;
+          }
+          activeCatVisible = true;
+          htmlRows.push(`<tr class="cat-row"><td colspan="6">${escapeHtml(row.title)}</td></tr>`);
+          return;
+        }
+        if (!activeCatVisible) return;
+
+        if (grpVal === `N4_N5` && !([`A,R`, `R`].includes(row.n4) || [`A,R`, `R`].includes(row.n5))) return;
+        if (grpVal === `N4` && !row.n4) return;
+        if (grpVal === `N5` && !row.n5) return;
+
+        htmlRows.push(`<tr>
+          <td>${escapeHtml(row.task)}</td>
+          <td class="center">${renderRaciBadge(row.n1)}</td>
+          <td class="center">${renderRaciBadge(row.n2)}</td>
+          <td class="center">${renderRaciBadge(row.n3)}</td>
+          <td class="center">${renderRaciBadge(row.n4)}</td>
+          <td class="center">${renderRaciBadge(row.n5)}</td>
+        </tr>`);
+      });
+
+      tbody.innerHTML = htmlRows.join(``);
+    }
+
+    /* ======================================================================
+       9. INVITATION LETTER TEMPLATE GENERATOR & COPY
+       ====================================================================== */
+    function useSelectedInInvitation() {
+      const p = appState.partners.find(item => item.id === appState.selectedPartnerId);
+      if (!p) return;
+      const sel = document.getElementById('inv-partner-select');
+      if (sel) sel.value = p.id;
+      applyPartnerToInvitation(p.id);
+      const sec = document.getElementById('sec-invitation');
+      if (sec) sec.scrollIntoView({ behavior: `smooth` });
+    }
+
+    function applyPartnerToInvitation(partnerId) {
+      if (!partnerId) return;
+      const p = appState.partners.find(item => item.id === partnerId);
+      if (!p) return;
+      const nameEl = document.getElementById('inv-partner-name');
+      const prodEl = document.getElementById('inv-product-desc');
+      const modelEl = document.getElementById('inv-model-select');
+      if (nameEl) nameEl.value = p.name;
+      if (prodEl) prodEl.value = `${p.category} — ${p.desc ? p.desc.slice(0, 110) : p.group641}`;
+      if (modelEl) {
+        const txt = `${p.integration} ${p.group641}`.toLowerCase();
+        if (txt.includes(`esim`)) modelEl.value = `esim`;
+        else if (txt.includes(`hybrid`)) modelEl.value = `hybrid`;
+        else if (txt.includes(`1376`) || txt.includes(`thuê bao`)) modelEl.value = `subscription`;
+        else modelEl.value = `digital_goods`;
+      }
+      renderInvitationLetter();
+    }
+
+    function renderInvitationLetter() {
+      const pName = (document.getElementById('inv-partner-name')?.value || `Quý Đối tác`).trim();
+      const prod = (document.getElementById('inv-product-desc')?.value || `Sản phẩm dịch vụ số`).trim();
+      const model = document.getElementById('inv-model-select')?.value || `digital_goods`;
+      const sender = (document.getElementById('inv-sender-input')?.value || `Nhóm Phát triển Mô hình Kinh doanh số mới — VNPT VAS`).trim();
+
+      const modelBlocks = {
+        digital_goods: `- Phân phối trực tiếp sản phẩm dưới dạng E-Voucher / E-Code / License Code qua API hoặc kho mã trên sàn thương mại điện tử nội dung số dimarket.vn.\n- Thanh toán linh hoạt qua cả tài khoản viễn thông VinaPhone (TKC/TKTT) và kênh thanh toán ngoài viễn thông (VNPT Money, ví điện tử, tài khoản ngân hàng).`,
+        subscription: `- Đóng gói thành gói cước thuê bao ngày/tuần/tháng qua đầu số 1376 và cổng dimarket.vn, hỗ trợ tự động gia hạn chu kỳ và chính sách miễn phí ngày đầu dùng thử để tối ưu tỷ lệ chuyển đổi.\n- Trừ cước trực tiếp qua tài khoản chính/tài khoản thanh toán của thuê bao di động VinaPhone trên toàn quốc.`,
+        hybrid: `- Áp dụng mô hình thanh toán Hybrid: thu cước chu kỳ đầu qua cổng thanh toán ngoài viễn thông (ngân hàng/ví điện tử) để vượt hạn mức cước viễn thông với gói giá trị cao, đồng thời cho phép gia hạn các chu kỳ tiếp theo qua tài khoản viễn thông VinaPhone.\n- Kết hợp bán chéo trên hệ sinh thái My VNPT và các gói cước ưu đãi của VinaPhone.`,
+        esim: `- Đóng gói bộ KIT eSIM đồng thương hiệu kết hợp giữa eSIM kích hoạt trực tuyến và quyền lợi sản phẩm/dịch vụ của ${pName} (eSIM Giải trí / Giáo dục / Du lịch / Idol).\n- Phân phối đa kênh qua dimarket.vn, kênh online, tổng đài và mạng lưới VNPT Tỉnh/Thành phố trên toàn quốc.`
+      };
+
+      const subject = `[VNPT-Media / dimarket.vn] Thư mời hợp tác phân phối & tích hợp sản phẩm ${pName} trên nền tảng Digital Market Place`;
+      const body = `Kính gửi: Ban Lãnh đạo và Bộ phận Hợp tác Kinh doanh — ${pName},
+
+Lời đầu tiên, Trung tâm Dịch vụ Số Cá nhân (VNPT VAS) — đơn vị trực thuộc Tổng Công ty Truyền thông (VNPT-Media), Tập đoàn Bưu chính Viễn thông Việt Nam (VNPT) — xin gửi tới Quý Công ty lời chào trân trọng và lời chúc hợp tác phát triển bền vững.
+
+Hiện nay, VNPT-Media đang vận hành và mở rộng hệ thống Digital Market Place (website: dimarket.vn, đầu số dịch vụ 1376) — nền tảng thương mại điện tử chuyên biệt về sản phẩm và dịch vụ số thuộc hệ sinh thái VNPT. Hệ thống cho phép hàng chục triệu thuê bao VinaPhone và người dùng số tiếp cận, lựa chọn, thanh toán đa kênh các sản phẩm bản quyền, giáo dục, giải trí, E-Voucher/Coupon và tiện ích số chất lượng cao trên một cổng duy nhất.
+
+Nhận thấy thế mạnh sản phẩm của Quý Công ty (${prod}) hoàn toàn phù hợp với định hướng mở rộng hệ sinh thái nội dung số của VNPT, chúng tôi trân trọng mời ${pName} trao đổi hợp tác triển khai trên nền tảng dimarket.vn với đề xuất phương án như sau:
+
+1. Mô hình hợp tác & thanh toán đề xuất:
+${modelBlocks[model] || modelBlocks.digital_goods}
+
+2. Quyền lợi & quy trình triển khai tinh gọn:
+- Tiếp cận tệp khách hàng thuê bao di động VinaPhone, hệ sinh thái My VNPT, VNPT Money và mạng lưới bán hàng trực tuyến/tổng đài/địa bàn 63 Tỉnh/Thành phố.
+- Quy trình kết nối, cấu hình và nghiệm thu được VNPT tối ưu hóa theo chuẩn số hóa tập trung, rút ngắn tối thiểu 50% thời gian đưa sản phẩm ra thị trường.
+- Cơ chế đối soát, thanh toán minh bạch định kỳ hàng tháng theo quy định của Tập đoàn VNPT.
+
+Chúng tôi rất mong có buổi trao đổi trực tuyến hoặc trực tiếp cùng Quý Công ty trong tuần tới để chia sẻ chi tiết mô hình kỹ thuật, chính sách chiết khấu B2B / chia sẻ doanh thu và lộ trình triển khai thí điểm.
+
+Trân trọng cảm ơn và mong nhận được phản hồi từ Quý Công ty!
+
+Đầu mối phụ trách:
+${sender}
+Nền tảng triển khai: dimarket.vn (Đầu số 1376)`;
+
+      const subjEl = document.getElementById('inv-subject-line');
+      const bodyEl = document.getElementById('inv-body-textarea');
+      if (subjEl) subjEl.textContent = subject;
+      if (bodyEl) bodyEl.value = body;
+    }
+
+    async function copyInvitationSubject(btn) {
+      const txt = document.getElementById('inv-subject-line')?.textContent || ``;
+      const fb = document.getElementById('inv-copy-feedback');
+      try {
+        await navigator.clipboard.writeText(txt);
+        if (fb) fb.textContent = `Đã sao chép Tiêu đề Email vào bộ nhớ tạm.`;
+      } catch (e) {
+        if (fb) fb.textContent = `Vui lòng bôi đen tiêu đề để sao chép thủ công.`;
+      }
+    }
+
+    async function copyInvitationBody(btn) {
+      const txt = document.getElementById('inv-body-textarea')?.value || ``;
+      const fb = document.getElementById('inv-copy-feedback');
+      try {
+        await navigator.clipboard.writeText(txt);
+        if (fb) fb.textContent = `Đã sao chép toàn bộ nội dung Thư mời hợp tác (${txt.length} ký tự).`;
+      } catch (e) {
+        if (fb) fb.textContent = `Vui lòng chọn toàn bộ khung văn bản và nhấn Ctrl+C.`;
+      }
+    }
+
+    /* ======================================================================
+       10. ROADMAP 2027-2029 CHART.JS (TTr 641 PHỤ LỤC 02)
+       ====================================================================== */
+    function initRoadmapChart() {
+      const canvas = document.getElementById('roadmapChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const ctx = canvas.getContext('2d');
+      roadmapChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: getRoadmapChartData('revenue'),
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: {
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Arial, Helvetica, sans-serif', size: 12, weight: 'bold' },
+                color: '#161616'
+              }
+            },
+            tooltip: {
+              backgroundColor: '#ffffff',
+              titleColor: '#161616',
+              bodyColor: '#161616',
+              borderColor: '#e0e0e0',
+              borderWidth: 1,
+              cornerRadius: 0,
+              titleFont: { family: 'Arial, Helvetica, sans-serif', weight: 'bold' },
+              bodyFont: { family: 'Arial, Helvetica, sans-serif' }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { font: { family: 'Arial, Helvetica, sans-serif', size: 12, weight: 'bold' }, color: '#161616' }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              grid: { color: '#e0e0e0' },
+              ticks: { font: { family: 'Arial, Helvetica, sans-serif', size: 12 }, color: '#525252' }
+            }
+          }
+        }
+      });
+    }
+
+    function getRoadmapChartData(mode) {
+      const labels = [`Năm 2027 (252.450 KH)`, `Năm 2028 (290.318 KH)`, `Năm 2029 (348.381 KH)`];
+      if (mode === 'volume') {
+        // Nghìn gói (Theo Phụ lục 02 TTr 641)
+        return {
+          labels: labels,
+          datasets: [
+            { label: `License (70k)`, data: [126.23, 145.16, 174.19], backgroundColor: `#0f62fe` },
+            { label: `OTT, VOD, Music (35k)`, data: [227.21, 261.29, 313.54], backgroundColor: `#6929c4` },
+            { label: `Education, Book, Game (20k)`, data: [378.68, 435.48, 522.57], backgroundColor: `#005d5d` },
+            { label: `E-Voucher, AI (100k)`, data: [50.49, 58.06, 69.68], backgroundColor: `#9f1853` },
+            { label: `KIT eSIM (100k)`, data: [12.62, 14.52, 17.42], backgroundColor: `#b28600` }
+          ]
+        };
+      }
+      // Doanh thu (Tỷ đồng - Phụ lục 02 TTr 641)
+      return {
+        labels: labels,
+        datasets: [
+          { label: `License (Security, Productivity)`, data: [8.84, 10.16, 12.19], backgroundColor: `#0f62fe` },
+          { label: `OTT, VOD, Music`, data: [7.95, 9.15, 10.97], backgroundColor: `#6929c4` },
+          { label: `Education, Book, Game`, data: [7.57, 8.71, 10.45], backgroundColor: `#005d5d` },
+          { label: `E-Voucher, AI`, data: [5.05, 5.81, 6.97], backgroundColor: `#9f1853` },
+          { label: `KIT eSIM`, data: [1.26, 1.45, 1.74], backgroundColor: `#b28600` }
+        ]
+      };
+    }
+
+    function setRoadmapChartMode(mode) {
+      roadmapChartMode = mode;
+      const bRev = document.getElementById('btn-chart-rev');
+      const bVol = document.getElementById('btn-chart-vol');
+      const title = document.getElementById('chart-title');
+      const unit = document.getElementById('chart-unit');
+      const badge = document.getElementById('chart-total-badge');
+
+      if (bRev) bRev.className = `btn btn-sm ${mode === 'revenue' ? 'btn-primary' : 'btn-secondary'}`;
+      if (bVol) bVol.className = `btn btn-sm ${mode === 'volume' ? 'btn-primary' : 'btn-secondary'}`;
+      if (title) {
+        title.textContent = mode === 'revenue'
+          ? `Dự kiến Doanh thu DMP theo Ngành hàng (2027–2029)`
+          : `Dự kiến Sản lượng gói bán DMP theo Ngành hàng (2027–2029)`;
+      }
+      if (unit) {
+        unit.textContent = mode === 'revenue'
+          ? `Đơn vị: Tỷ đồng · Nguồn: Phụ lục 02, Tờ trình 641/TTr-VNPT Media-VAS`
+          : `Đơn vị: Nghìn gói/đơn hàng · Nguồn: Phụ lục 02, Tờ trình 641/TTr-VNPT Media-VAS`;
+      }
+      if (badge) {
+        badge.textContent = mode === 'revenue' ? `2029: 42,33 tỷ đ` : `2029: 1.097,4 nghìn gói`;
+      }
+
+      if (roadmapChartInstance) {
+        roadmapChartInstance.data = getRoadmapChartData(mode);
+        roadmapChartInstance.update();
+      }
+    }
+  </script>
+</body>
+</html>
